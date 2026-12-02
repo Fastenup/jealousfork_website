@@ -13,6 +13,7 @@ import { squareService, OrderRequest } from '@/services/squareService';
 import { ArrowLeft, MapPin, Clock, Phone, ShieldCheck, CreditCard, CheckCircle2, AlertTriangle } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import SEOHead from '@/components/SEOHead';
+import CompleteYourMeal from '@/components/CompleteYourMeal';
 import { formatModifierName } from '@/lib/formatMenuText';
 
 type OnlineOrderingStatus = {
@@ -569,6 +570,8 @@ export default function CheckoutPage() {
                   );
                 })}
                 
+                {!showPayment && <CompleteYourMeal limit={3} />}
+
                 <div className="border-t pt-4 space-y-2">
                   <div className="rounded-xl bg-gray-50 p-3 text-sm text-gray-700 flex items-start gap-2">
                     <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5" />

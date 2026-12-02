@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import Navigation from '@/components/Navigation';
 import SEOHead from '@/components/SEOHead';
 import { useCart } from '@/contexts/CartContext';
@@ -10,168 +9,155 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { formatModifierListName, formatModifierName } from '@/lib/formatMenuText';
-
-interface ModifierList {
-  id: string;
-  name: string;
-  selectionType: 'SINGLE' | 'MULTIPLE';
-  modifiers: Modifier[];
-}
-
-interface MenuItem {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  category: string;
-  categoryId?: string;
-  inStock: boolean;
-  imageUrl?: string;
-  modifierLists?: ModifierList[];
-}
+import { useMenu, MenuItem, MenuModifierList as ModifierList } from '@/hooks/useMenu';
+import { Search, X, ShoppingBag, Plus, Flame } from 'lucide-react';
 
 interface CategoryInfo {
-  id: string;
   name: string;
   description?: string;
-  operatingHours?: string;
-  operatingDays?: string;
 }
 
-// Category configuration with display info - keys match Square category names (lowercased)
-const categoryConfig: Record<string, CategoryInfo> = {
-  // Jealous Fork Food Categories
-  'starters & shareable': { id: 'starters', name: 'Starters & Shareable', description: 'Perfect for sharing or starting your meal' },
-  'award-winning pancakes': { id: 'pancakes', name: 'Award-Winning Pancakes', description: 'Our signature pancakes that made us famous' },
-  'sandwiches, buns, & bread': { id: 'sandwiches', name: 'Sandwiches, Buns & Bread', description: 'Hearty sandwiches, burgers and French toast' },
-  // Beverage Categories
-  'cocktails': { id: 'cocktails', name: 'Cocktails', description: 'Unique sake-based cocktails and classic favorites' },
-  'hot & cold n/a bev': { id: 'na-bev', name: 'Hot & Cold Beverages', description: 'Coffee, tea, and non-alcoholic drinks' },
-  // Beer Categories
-  'pilsner, lager & misc': { id: 'pilsner-lager', name: 'Pilsner, Lager & More', description: 'Crisp, refreshing beers' },
-  'ale': { id: 'ale', name: 'Ales', description: 'Hoppy and flavorful ales' },
-  'porter & stout': { id: 'porter-stout', name: 'Porter & Stout', description: 'Rich, dark beers' },
-  'wit, weiss & wheat': { id: 'wheat', name: 'Wheat Beers', description: 'Light and refreshing wheat beers' },
-  // Wine Categories
-  'sparkling & white wine': { id: 'white-wine', name: 'Sparkling & White Wine', description: 'Light and refreshing wines' },
-  // Non-alcoholic
-  'soda & water': { id: 'soda-water', name: 'Soda & Water', description: 'Refreshing non-alcoholic options' },
-  // Fallback
-  'menu items': { id: 'menu-items', name: 'Menu Items', description: 'More delicious options' },
-};
+// Category key = lowercase, single spaces, no commas (Square names have stray spaces and commas).
+const catKey = (name: string) => (name || 'menu items').toLowerCase().replace(/,/g, '').replace(/\s+/g, ' ').trim();
 
-// Default fallback image
-const fallbackImage = '/images/food/oreo-chocolate-chip.jpg';
+// Display info and order. Anything Square has that is not listed here still shows, after these.
+const categoryConfig: Record<string, CategoryInfo> = {
+  'starters & shareable': { name: 'Starters & Shareable', description: 'Perfect for sharing or starting your meal' },
+  'award-winning pancakes': { name: 'Award-Winning Pancakes', description: 'Our signature pancakes that made us famous' },
+  'eggs': { name: 'Eggs' },
+  'sandwiches buns & bread': { name: 'Sandwiches, Buns & Bread', description: 'Hearty sandwiches, burgers and French toast' },
+  'specials': { name: 'Specials' },
+  'sides': { name: 'Sides' },
+  'dessert': { name: 'Dessert' },
+  'hot & cold n/a bev': { name: 'Coffee & Drinks', description: 'Coffee, tea, juice and soft drinks' },
+  'virgin cocktails': { name: 'Virgin Cocktails' },
+  'cocktails': { name: 'Cocktails', description: 'Unique sake-based cocktails and classic favorites' },
+  'pilsner lager & misc': { name: 'Pilsner, Lager & More' },
+  'ipa': { name: 'IPA' },
+  'ale': { name: 'Ales' },
+  'porter & stout': { name: 'Porter & Stout' },
+  'wit weiss & wheat': { name: 'Wheat Beers' },
+  'sparkling & white wine': { name: 'Sparkling & White Wine' },
+  'red wine': { name: 'Red Wine' },
+  'soda & water': { name: 'Soda & Water' },
+  'items': { name: 'More' },
+  'menu items': { name: 'More' },
+};
+const CATEGORY_ORDER = Object.keys(categoryConfig);
+
+// Retired Jealous Burger evening categories still exist in Square; never show them.
+const HIDDEN_CATEGORIES = new Set(['apps', 'burgers', 'fries']);
+
+const POPULAR_KEY = '__popular';
+const siteNavHeight = () => (typeof window !== 'undefined' && window.innerWidth >= 1024 ? 80 : 64);
+
+const money = (n: number) => `$${n.toFixed(2)}`;
 
 export default function FullMenuPage() {
-  const { addItem } = useCart();
+  const { addItem, state: cartState, itemCount, setCartOpen } = useCart();
+  const { items: menuItems, popular, upsells, isLoading, error } = useMenu();
   const [activeCategory, setActiveCategory] = useState<string>('');
+  const [query, setQuery] = useState('');
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
-  const navRef = useRef<HTMLDivElement>(null);
+  const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const jumpingRef = useRef(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  const navOffset = () => siteNavHeight() + (barRef.current?.offsetHeight || 100);
 
   // Customization dialog state
   const [customizeItem, setCustomizeItem] = useState<MenuItem | null>(null);
   const [selectedModifiers, setSelectedModifiers] = useState<Modifier[]>([]);
   const [specialInstructions, setSpecialInstructions] = useState('');
+  // "Added" prompt with one-tap add-ons
+  const [justAdded, setJustAdded] = useState<MenuItem | null>(null);
+  const promptTimer = useRef<ReturnType<typeof setTimeout>>();
 
-  // Fetch all menu items with real-time Square sync
-  const { data: menuData, isLoading, error } = useQuery({
-    queryKey: ['/api/menu'],
-    refetchInterval: false,
-  });
+  const q = query.trim().toLowerCase();
+  const visibleItems = useMemo(
+    () => menuItems.filter(i => !HIDDEN_CATEGORIES.has(catKey(i.category)) &&
+      (!q || `${i.name} ${i.description} ${i.category}`.toLowerCase().includes(q))),
+    [menuItems, q]
+  );
 
-  const menuItems: MenuItem[] = menuData?.items || [];
-
-  // Retired Jealous Burger evening categories still exist in Square; never show them.
-  const HIDDEN_CATEGORIES = new Set(['apps', 'burgers', 'fries']);
-
-  // Group items by category
-  const categorizedItems = menuItems.reduce<Record<string, MenuItem[]>>((acc, item) => {
-    const category = item.category?.toLowerCase() || 'other';
-    if (HIDDEN_CATEGORIES.has(category)) return acc;
-    if (!acc[category]) {
-      acc[category] = [];
-    }
-    acc[category].push(item);
+  const categorizedItems = useMemo(() => {
+    const acc: Record<string, MenuItem[]> = {};
+    for (const item of visibleItems) (acc[catKey(item.category)] ||= []).push(item);
     return acc;
-  }, {});
+  }, [visibleItems]);
 
-  // Get ordered categories that have items - matches actual Square category names (lowercased)
-  const orderedCategories = [
-    // Food
-    'starters & shareable', 'award-winning pancakes', 'sandwiches, buns, & bread',
-    // Beverages
-    'cocktails', 'hot & cold n/a bev',
-    // Beer
-    'pilsner, lager & misc', 'ale', 'porter & stout', 'wit, weiss & wheat',
-    // Wine
-    'sparkling & white wine',
-    // Non-alcoholic
-    'soda & water',
-    // Fallback
-    'menu items'
-  ];
-  const activeCategories = orderedCategories.filter(cat => categorizedItems[cat]?.length > 0);
+  // "items" and "menu items" both display as "More": merge them
+  if (categorizedItems['items']) {
+    categorizedItems['menu items'] = [...(categorizedItems['menu items'] || []), ...categorizedItems['items']];
+    delete categorizedItems['items'];
+  }
 
-  // Also add any categories not in our ordered list
-  Object.keys(categorizedItems).forEach(cat => {
-    if (!activeCategories.includes(cat) && categorizedItems[cat]?.length > 0) {
-      activeCategories.push(cat);
-    }
-  });
+  const activeCategories = useMemo(() => {
+    const keys = Object.keys(categorizedItems).filter(k => categorizedItems[k].length > 0);
+    return [
+      ...CATEGORY_ORDER.filter(k => keys.includes(k)),
+      ...keys.filter(k => !CATEGORY_ORDER.includes(k)),
+    ];
+  }, [categorizedItems]);
 
-  // Set initial active category
+  const popularVisible = !q ? popular.filter(p => visibleItems.some(v => v.id === p.id)) : [];
+  const navKeys = [...(popularVisible.length ? [POPULAR_KEY] : []), ...activeCategories];
+
+  const displayName = (key: string, fallback?: string) => {
+    if (key === POPULAR_KEY) return 'Popular';
+    return categoryConfig[key]?.name || (fallback || key).replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
+  };
+
+  // Scroll spy: active chip follows the section under the sticky bar
   useEffect(() => {
-    if (activeCategories.length > 0 && !activeCategory) {
-      setActiveCategory(activeCategories[0]);
-    }
-  }, [activeCategories, activeCategory]);
-
-  // Scroll spy for active category
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 200; // Offset for sticky nav
-
-      for (const category of activeCategories) {
-        const section = sectionRefs.current[category];
-        if (section) {
-          const { offsetTop, offsetHeight } = section;
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveCategory(category);
-            break;
-          }
-        }
+    const onScroll = () => {
+      if (jumpingRef.current) return;
+      let current = navKeys[0] || '';
+      for (const key of navKeys) {
+        const el = sectionRefs.current[key];
+        if (el && el.getBoundingClientRect().top - navOffset() - 24 <= 0) current = key;
       }
+      setActiveCategory(prev => (prev === current ? prev : current));
     };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [navKeys.join('|')]);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [activeCategories]);
+  // Keep the active chip visible in the horizontal bar
+  useEffect(() => {
+    const chip = chipRefs.current[activeCategory];
+    const row = chip?.parentElement;
+    if (chip && row) row.scrollTo({ left: chip.offsetLeft - row.clientWidth / 2 + chip.clientWidth / 2, behavior: 'smooth' });
+  }, [activeCategory]);
 
-  const scrollToCategory = (category: string) => {
-    const section = sectionRefs.current[category];
-    if (section) {
-      const navHeight = navRef.current?.offsetHeight || 120;
-      const offsetTop = section.offsetTop - navHeight - 20;
-      window.scrollTo({ top: offsetTop, behavior: 'smooth' });
-      setActiveCategory(category);
-    }
+  const scrollToCategory = (key: string) => {
+    const el = sectionRefs.current[key];
+    if (!el) return;
+    jumpingRef.current = true;
+    setActiveCategory(key);
+    const top = el.getBoundingClientRect().top + window.scrollY - navOffset() - 8;
+    window.scrollTo({ top, behavior: 'smooth' });
+    setTimeout(() => { jumpingRef.current = false; }, 700);
+  };
+
+  const showAddedPrompt = (item: MenuItem) => {
+    setJustAdded(item);
+    clearTimeout(promptTimer.current);
+    promptTimer.current = setTimeout(() => setJustAdded(null), 9000);
+  };
+
+  const quickAdd = (item: MenuItem) => {
+    addItem({ id: item.id, name: item.name, price: item.price, cartLineId: String(item.id) });
   };
 
   const handleAddToCart = (item: MenuItem) => {
-    // If item has modifiers, open customization dialog
     if (item.modifierLists && item.modifierLists.length > 0) {
       setCustomizeItem(item);
       setSelectedModifiers([]);
       setSpecialInstructions('');
     } else {
-      // Direct add (no modifiers)
-      addItem({
-        id: item.id,
-        name: item.name,
-        price: item.price,
-        cartLineId: String(item.id),
-      });
+      quickAdd(item);
+      showAddedPrompt(item);
     }
   };
 
@@ -186,56 +172,63 @@ export default function FullMenuPage() {
       modifiers: selectedModifiers.length > 0 ? selectedModifiers : undefined,
       specialInstructions: specialInstructions.trim() || undefined,
     });
+    showAddedPrompt(customizeItem);
     setCustomizeItem(null);
   };
 
   const handleModifierToggle = (modList: ModifierList, mod: Modifier, checked: boolean) => {
     if (modList.selectionType === 'SINGLE') {
-      // Replace any existing selection from this list
       setSelectedModifiers(prev => [
         ...prev.filter(m => !modList.modifiers.some(lm => lm.id === m.id)),
         ...(checked ? [mod] : [])
       ]);
     } else {
-      // Toggle for MULTIPLE selection
-      setSelectedModifiers(prev =>
-        checked
-          ? [...prev, mod]
-          : prev.filter(m => m.id !== mod.id)
-      );
+      setSelectedModifiers(prev => checked ? [...prev, mod] : prev.filter(m => m.id !== mod.id));
     }
   };
 
   const getTotalWithModifiers = () => {
     if (!customizeItem) return 0;
-    const modifierTotal = selectedModifiers.reduce((sum, m) => sum + m.price, 0);
-    return customizeItem.price + modifierTotal;
+    return customizeItem.price + selectedModifiers.reduce((sum, m) => sum + m.price, 0);
   };
 
-  const getCategoryDisplayName = (category: string): string => {
-    return categoryConfig[category]?.name || category.charAt(0).toUpperCase() + category.slice(1);
-  };
+  // Add-on suggestions: not already in the cart, and not the item just added
+  const inCartIds = new Set(cartState.items.map(i => String(i.id)));
+  const suggestFor = (exclude?: string, limit = 3) =>
+    upsells.filter(u => u.inStock && !inCartIds.has(u.id) && u.id !== exclude).slice(0, limit);
 
-  const getCategoryDescription = (category: string): string | undefined => {
-    return categoryConfig[category]?.description;
-  };
-
-  const quickOrderSections = [
-    { category: 'award-winning pancakes', label: 'Sweet Pancakes' },
-    { category: 'sandwiches, buns, & bread', label: 'Brunch Favorites' },
-    { category: 'hot & cold n/a bev', label: 'Coffee & Drinks' },
-  ].filter(({ category }) => activeCategories.includes(category));
-
-  const topPickOrder = [
-    'Chocolate Oreo Chip Pancake',
-    'Peanut Butter Cup Pancake',
-    'Hot Maple Flatbread',
-    'Jesse James Burger',
-  ];
-
-  const topPicks = topPickOrder
-    .map((name) => menuItems.find((item) => item.name === name))
-    .filter((item): item is MenuItem => Boolean(item));
+  const renderCard = (item: MenuItem) => (
+    <div key={item.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex" data-testid="menu-item">
+      <button
+        type="button"
+        onClick={() => handleAddToCart(item)}
+        className="flex-1 min-w-0 p-3 sm:p-4 text-left flex flex-col"
+        disabled={!item.inStock}
+      >
+        <h3 className="text-base font-semibold text-gray-900 leading-snug">{item.name}</h3>
+        {item.description && (
+          <p className="text-sm text-gray-600 mt-1 line-clamp-2">{item.description}</p>
+        )}
+        <span className="mt-auto pt-2 text-base font-bold text-green-700">{money(item.price)}</span>
+      </button>
+      <div className="relative w-28 sm:w-32 flex-shrink-0 self-stretch min-h-[7rem]">
+        {item.imageUrl && (
+          <img src={item.imageUrl} alt={item.name} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+        )}
+        <button
+          type="button"
+          onClick={() => handleAddToCart(item)}
+          disabled={!item.inStock}
+          aria-label={`Add ${item.name} to cart`}
+          className={`absolute bottom-2 right-2 h-11 w-11 rounded-full shadow-md flex items-center justify-center ${
+            item.inStock ? 'bg-gray-900 text-white hover:bg-gray-800 active:bg-gray-700' : 'bg-gray-200 text-gray-500'
+          }`}
+        >
+          <Plus className="h-5 w-5" />
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -246,113 +239,55 @@ export default function FullMenuPage() {
         keywords="Jealous Fork menu, best pancakes Miami menu, breakfast menu Kendall, pancakes near me, artisan pancakes, breakfast Miami, brunch menu Miami"
       />
 
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 pb-24">
         <Navigation />
 
-        {/* Hero Section - Simplified */}
-        <section className="bg-black text-white pt-20 pb-8 sm:pt-24 sm:pb-12">
+        <section className="bg-black text-white pt-20 pb-5 sm:pt-24 sm:pb-8">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">
-              Our Menu
-            </h1>
-            <p className="text-base sm:text-lg text-gray-300 max-w-2xl mx-auto">
-              Fresh ingredients, real-time availability
-            </p>
+            <h1 className="text-2xl sm:text-4xl font-bold mb-1">Order Online</h1>
+            <p className="text-sm sm:text-base text-gray-300">Pickup in 15-20 min. Delivery available. Live from our kitchen.</p>
           </div>
         </section>
 
-        <section className="bg-white border-b">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-            <div className="flex flex-wrap items-center justify-center gap-3 text-sm font-medium mb-6">
-              <span className="rounded-full bg-emerald-50 text-emerald-700 px-4 py-2">Pickup in 15–20 min</span>
-              <span className="rounded-full bg-sky-50 text-sky-700 px-4 py-2">Delivery available</span>
-              <span className="rounded-full bg-amber-50 text-amber-700 px-4 py-2">Secure checkout</span>
-              <span className="rounded-full bg-rose-50 text-rose-700 px-4 py-2">Most-ordered menu items first</span>
+        {/* Sticky search + category bar */}
+        <div ref={barRef} className="sticky top-16 lg:top-20 z-40 bg-white border-b shadow-sm" data-testid="menu-bar">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search the menu"
+                aria-label="Search the menu"
+                className="w-full h-10 pl-9 pr-9 rounded-full bg-gray-100 text-base focus:outline-none focus:ring-2 focus:ring-gray-900"
+              />
+              {query && (
+                <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
-
-            {quickOrderSections.length > 0 && (
-              <div className="mb-8">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-900 text-center mb-4">
-                  Start with a quick order path
-                </h2>
-                <div className="flex flex-wrap justify-center gap-3">
-                  {quickOrderSections.map((section) => (
-                    <button
-                      key={section.category}
-                      onClick={() => scrollToCategory(section.category)}
-                      className="rounded-full bg-gray-100 hover:bg-gray-900 hover:text-white px-5 py-3 text-sm sm:text-base font-medium transition-colors"
-                    >
-                      {section.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {topPicks.length > 0 && (
-              <div>
-                <div className="text-center mb-5">
-                  <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Most Ordered Right Now</h2>
-                  <p className="text-gray-600 mt-2">The fastest way to decide: start with the items guests order most.</p>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                  {topPicks.map((item, index) => (
-                    <div key={item.id} className="rounded-2xl border border-gray-200 bg-gray-50 p-4 flex flex-col">
-                      <div className="flex items-center justify-between gap-3 mb-2">
-                        <span className="rounded-full bg-gray-900 text-white text-xs font-semibold px-3 py-1">
-                          {index === 3 ? 'Weekend favorite' : index === 2 ? 'Savory best seller' : 'Most ordered'}
-                        </span>
-                        <span className="text-lg font-bold text-gray-900">${item.price.toFixed(2)}</span>
-                      </div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-1">{item.name}</h3>
-                      <p className="text-sm text-gray-600 mb-4 flex-1">{item.description || 'Customer favorite'}</p>
-                      <button
-                        onClick={() => handleAddToCart(item)}
-                        disabled={!item.inStock}
-                        className={`w-full rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
-                          item.inStock
-                            ? 'bg-gray-900 text-white hover:bg-gray-800'
-                            : 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                        }`}
-                      >
-                        {item.inStock ? 'Add Best Seller' : 'Sold Out'}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Sticky Category Navigation */}
-        <div
-          ref={navRef}
-          className="sticky top-16 z-40 bg-white border-b shadow-sm"
-        >
-          <div className="max-w-7xl mx-auto">
-            <div className="flex overflow-x-auto scrollbar-hide gap-1 sm:gap-2 py-3 px-3 sm:px-6 lg:px-8 lg:justify-center">
-              {activeCategories.map((category) => (
+            <div className="relative flex overflow-x-auto overflow-y-hidden scrollbar-hide gap-2 py-2">
+              {navKeys.map((key) => (
                 <button
-                  key={category}
-                  onClick={() => scrollToCategory(category)}
-                  className={`flex-shrink-0 px-4 py-2.5 sm:px-5 sm:py-3 rounded-full text-sm sm:text-base font-medium transition-all whitespace-nowrap min-h-[44px] ${
-                    activeCategory === category
-                      ? 'bg-gray-900 text-white shadow-md'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  key={key}
+                  ref={(el) => (chipRefs.current[key] = el)}
+                  onClick={() => scrollToCategory(key)}
+                  className={`flex-shrink-0 px-4 rounded-full text-sm font-medium whitespace-nowrap h-9 transition-colors ${
+                    activeCategory === key ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
-                  {getCategoryDisplayName(category)}
+                  {key === POPULAR_KEY && <Flame className="inline h-3.5 w-3.5 mr-1 -mt-0.5" />}
+                  {displayName(key)}
                 </button>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Menu Content */}
-        <section className="py-6 sm:py-8 lg:py-12">
+        <section className="py-5 sm:py-8">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            {/* Loading State */}
             {isLoading && (
               <div className="text-center py-12">
                 <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
@@ -360,109 +295,47 @@ export default function FullMenuPage() {
               </div>
             )}
 
-            {/* Error State */}
             {error && (
               <div className="text-center py-12">
                 <p className="text-red-600">Failed to load menu. Please try again.</p>
               </div>
             )}
 
-            {/* Menu Categories */}
             {!isLoading && !error && (
-              <div className="space-y-10 sm:space-y-12 lg:space-y-16">
+              <div className="space-y-8 sm:space-y-10">
+                {popularVisible.length > 0 && (
+                  <section ref={(el) => (sectionRefs.current[POPULAR_KEY] = el)} id="category-popular" className="scroll-mt-44">
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Popular</h2>
+                    <p className="text-gray-600 text-sm mb-3">What guests order most</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                      {popularVisible.map(renderCard)}
+                    </div>
+                  </section>
+                )}
+
                 {activeCategories.map((category) => (
                   <section
                     key={category}
                     ref={(el) => (sectionRefs.current[category] = el)}
                     id={`category-${category}`}
-                    className="scroll-mt-40"
+                    className="scroll-mt-44"
                   >
-                    {/* Category Header */}
-                    <div className="mb-4 sm:mb-6">
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">
-                          {getCategoryDisplayName(category)}
-                        </h2>
-                        {categoryConfig[category]?.operatingDays && (
-                          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs sm:text-sm font-medium bg-amber-100 text-amber-800">
-                            {categoryConfig[category].operatingDays} {categoryConfig[category].operatingHours}
-                          </span>
-                        )}
-                      </div>
-                      {getCategoryDescription(category) && (
-                        <p className="text-gray-600 mt-1 text-sm sm:text-base">
-                          {getCategoryDescription(category)}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Items Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
-                      {categorizedItems[category]?.map((item) => (
-                        <div
-                          key={item.id}
-                          className="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow overflow-hidden flex flex-col"
-                        >
-                          {/* Item Image */}
-                          <div className="relative h-40 sm:h-48 bg-gray-200 overflow-hidden">
-                            <img
-                              src={item.imageUrl || fallbackImage}
-                              alt={item.name}
-                              className="w-full h-full object-cover"
-                              loading="lazy"
-                              onError={(e) => {
-                                const target = e.target as HTMLImageElement;
-                                target.src = fallbackImage;
-                              }}
-                            />
-                            {!item.inStock && (
-                              <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                                <span className="bg-red-600 text-white px-3 py-1 rounded-full text-sm font-medium">
-                                  Sold Out
-                                </span>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Item Details */}
-                          <div className="p-4 flex-1 flex flex-col">
-                            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-1">
-                              {item.name}
-                            </h3>
-                            <p className="text-sm text-gray-600 mb-3 line-clamp-2 flex-1">
-                              {item.description || 'Delicious house specialty'}
-                            </p>
-
-                            <div className="flex items-center justify-between gap-3 mt-auto">
-                              <span className="text-lg sm:text-xl font-bold text-green-600">
-                                ${item.price.toFixed(2)}
-                              </span>
-                              <button
-                                onClick={() => handleAddToCart(item)}
-                                disabled={!item.inStock}
-                                className={`flex-shrink-0 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors min-h-[44px] min-w-[100px] ${
-                                  item.inStock
-                                    ? 'bg-gray-900 text-white hover:bg-gray-800 active:bg-gray-700'
-                                    : 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                                }`}
-                              >
-                                {item.inStock ? 'Add to Cart' : 'Sold Out'}
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{displayName(category, categorizedItems[category]?.[0]?.category)}</h2>
+                    {categoryConfig[category]?.description && (
+                      <p className="text-gray-600 text-sm mb-3">{categoryConfig[category].description}</p>
+                    )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mt-3">
+                      {categorizedItems[category]?.map(renderCard)}
                     </div>
                   </section>
                 ))}
               </div>
             )}
 
-            {/* No Items State */}
             {!isLoading && !error && activeCategories.length === 0 && (
               <div className="text-center py-12">
-                <p className="text-gray-600 text-lg">No menu items available at this time.</p>
-                <p className="text-gray-500 mt-2">Please check back later.</p>
+                <p className="text-gray-700 text-lg">{q ? `No items match "${query}".` : 'No menu items available at this time.'}</p>
+                {q && <button onClick={() => setQuery('')} className="mt-2 text-sm underline text-gray-600">Clear search</button>}
               </div>
             )}
           </div>
@@ -494,15 +367,55 @@ export default function FullMenuPage() {
         </section>
       </div>
 
-      {/* Custom scrollbar hide utility */}
+      {/* Added prompt with one-tap add-ons */}
+      {justAdded && (
+        <div className="fixed left-0 right-0 bottom-20 z-40 px-3 sm:px-6 pointer-events-none" data-testid="added-prompt">
+          <div className="max-w-xl mx-auto bg-white rounded-xl shadow-xl border border-gray-200 p-3 pointer-events-auto">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-gray-900 truncate">Added {justAdded.name}</p>
+              <button onClick={() => setJustAdded(null)} aria-label="Dismiss" className="text-gray-500 p-1"><X className="h-4 w-4" /></button>
+            </div>
+            {suggestFor(justAdded.id).length > 0 && (
+              <>
+                <p className="text-xs text-gray-600 mt-1 mb-2">Add a drink or side?</p>
+                <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+                  {suggestFor(justAdded.id).map(u => (
+                    <button
+                      key={u.id}
+                      onClick={() => { quickAdd(u); showAddedPrompt(u); }}
+                      className="flex-shrink-0 flex items-center gap-2 rounded-full bg-gray-100 hover:bg-gray-200 pl-3 pr-2 h-10 text-sm"
+                    >
+                      <span className="font-medium">{u.name}</span>
+                      <span className="text-gray-600">{money(u.price)}</span>
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Cart bar: item count + subtotal */}
+      {itemCount > 0 && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 p-3 bg-white/95 border-t shadow-[0_-4px_12px_rgba(0,0,0,0.08)]" data-testid="cart-bar">
+          <button
+            onClick={() => setCartOpen(true)}
+            className="max-w-xl mx-auto w-full h-12 rounded-xl bg-gray-900 text-white flex items-center justify-between px-4 font-semibold"
+          >
+            <span className="flex items-center gap-2">
+              <ShoppingBag className="h-5 w-5" />
+              View cart ({itemCount})
+            </span>
+            <span>{money(cartState.subtotal)}</span>
+          </button>
+        </div>
+      )}
+
       <style>{`
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-        .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>
 
       {/* Item Customization Dialog */}
@@ -516,6 +429,11 @@ export default function FullMenuPage() {
           </DialogHeader>
 
           <div className="space-y-6 py-4">
+            {customizeItem?.imageUrl && (
+              <img src={customizeItem.imageUrl} alt={customizeItem.name} className="w-full h-40 object-cover rounded-lg" />
+            )}
+            {customizeItem?.description && <p className="text-sm text-gray-600">{customizeItem.description}</p>}
+
             {/* Modifier Lists */}
             {customizeItem?.modifierLists?.map((modList) => (
               <div key={modList.id} className="space-y-3">
@@ -565,9 +483,29 @@ export default function FullMenuPage() {
             </div>
           </div>
 
+          {customizeItem && suggestFor(customizeItem.id).length > 0 && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3" data-testid="modal-upsell">
+              <p className="text-sm font-semibold text-gray-900 mb-2">Add a drink or side?</p>
+              <div className="flex flex-wrap gap-2">
+                {suggestFor(customizeItem.id).map(u => (
+                  <button
+                    key={u.id}
+                    type="button"
+                    onClick={() => quickAdd(u)}
+                    className="flex items-center gap-2 rounded-full bg-white border border-gray-200 hover:bg-gray-100 pl-3 pr-2 h-9 text-sm"
+                  >
+                    <span className="font-medium">{u.name}</span>
+                    <span className="text-gray-600">{money(u.price)}</span>
+                    <Plus className="h-4 w-4" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <DialogFooter>
             <Button onClick={handleConfirmCustomization} className="w-full">
-              Add to Cart - ${getTotalWithModifiers().toFixed(2)}
+              Add to Cart - {money(getTotalWithModifiers())}
             </Button>
           </DialogFooter>
         </DialogContent>
