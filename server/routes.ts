@@ -386,304 +386,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all menu items with Square API integration and sync
   app.get('/api/menu', async (req, res) => {
     try {
+      // Single source: Square catalog via SquareMenuSyncService (paginated, availability-filtered,
+      // 5-minute cache, cleared by the catalog.version.updated webhook). No static or DB fallback.
       const { SquareMenuSyncService } = await import('./squareMenuSync');
+      const { presentMenuItems, popularIds, upsellIds } = await import('./menuConfig');
       const { storage } = await import('./storage');
-      
-      // Inventory logic: blank/null = in stock (unlimited), 0/negative = out of stock (tracked/depleted)
-      
-      // Get current featured items for reference
-      const featuredItems = await storage.getFeaturedItems();
-      
-      // Try Square sync service
-      try {
-        const syncService = new SquareMenuSyncService();
-        const allSquareItems = await syncService.fetchSquareMenuItems();
-        
-        // Sync featured items with latest Square data
-        const localItems = featuredItems.map(item => ({
-          localId: item.localId,
-          squareId: item.squareId,
-          name: item.name,
-          description: item.description,
-          price: item.price,
-          category: item.category,
-          image: item.image,
-          featured: item.featured,
-          inStock: item.inStock,
-          lastSync: item.lastSync
-        }));
+      const featuredItems = await storage.getFeaturedItems().catch(() => [] as any[]);
 
-        const syncResult = await syncService.syncMenuItems(localItems);
-        
-        // Update storage with synced data
-        const updatedFeatured = syncResult.syncedItems.map(item => ({
-          localId: item.localId,
-          squareId: item.squareId,
-          name: item.name,
-          description: item.description,
-          price: item.price,
-          category: item.category,
-          image: item.image,
-          featured: item.featured,
-          inStock: item.inStock,
-          lastSync: item.lastSync,
-          displayOrder: featuredItems.find(f => f.localId === item.localId)?.displayOrder || 0
-        }));
+      const squareItems = await new SquareMenuSyncService().fetchSquareMenuItems();
+      const items = presentMenuItems(squareItems).map((item: any) => ({
+        ...item,
+        isFeatured: featuredItems.some((f: any) => f.squareId === item.id),
+        localId: featuredItems.find((f: any) => f.squareId === item.id)?.localId || item.id
+      }));
+      const popular = await popularIds(items);
 
-        await storage.setFeaturedItems(updatedFeatured);
-        
-        // Add featured status to Square items
-        const itemsWithFeaturedStatus = allSquareItems.map((item: any) => ({
-          ...item,
-          isFeatured: featuredItems.some(featured => 
-            featured.squareId === item.id || featured.squareId === item.squareId
-          ),
-          localId: featuredItems.find(featured => 
-            featured.squareId === item.id || featured.squareId === item.squareId
-          )?.localId || item.id
-        }));
-
-        return res.json({
-          success: true,
-          items: itemsWithFeaturedStatus,
-          source: 'square-sync',
-          count: itemsWithFeaturedStatus.length,
-          featuredSynced: syncResult.syncedItems.length
-        });
-      } catch (syncError) {
-        console.log('Square sync failed, trying direct API:', syncError);
-      }
-      
-      // Fallback to direct Square API call
-      try {
-        const accessToken = process.env.SQUARE_ACCESS_TOKEN;
-        const environment = accessToken?.startsWith('sandbox') ? 'sandbox' : 'production';
-        const baseUrl = environment === 'sandbox'
-          ? 'https://connect.squareupsandbox.com'
-          : 'https://connect.squareup.com';
-
-        // Fetch items, categories, images, and modifier lists in parallel
-        // Square /catalog/list returns ~100 objects per page; follow the cursor so nothing is truncated
-        const listAllCatalog = async (type: string) => {
-          const objects: any[] = [];
-          let cursor: string | undefined;
-          do {
-            const res = await fetch(`${baseUrl}/v2/catalog/list?types=${type}` + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''), {
-              method: 'GET',
-              headers: {
-                'Authorization': `Bearer ${accessToken}`,
-                'Square-Version': '2024-06-04',
-                'Content-Type': 'application/json'
-              }
-            });
-            if (!res.ok) return { ok: false, json: async () => ({ objects: [] as any[] }) };
-            const page: any = await res.json();
-            objects.push(...(page.objects || []));
-            cursor = page.cursor;
-          } while (cursor);
-          return { ok: true, json: async () => ({ objects }) };
-        };
-        const [itemsResponse, categoriesResponse, imagesResponse, modifierListsResponse] = await Promise.all([
-          listAllCatalog('ITEM'),
-          listAllCatalog('CATEGORY'),
-          listAllCatalog('IMAGE'),
-          listAllCatalog('MODIFIER_LIST')
-        ]);
-
-        if (itemsResponse.ok) {
-          const data = await itemsResponse.json();
-
-          // Build category map from Square categories
-          const categoryMap = new Map<string, string>();
-          if (categoriesResponse.ok) {
-            const catData = await categoriesResponse.json();
-            (catData.objects || []).forEach((cat: any) => {
-              if (cat.category_data?.name) {
-                categoryMap.set(cat.id, cat.category_data.name);
-              }
-            });
-          }
-
-          // Build image map from Square images
-          const imageMap = new Map<string, string>();
-          if (imagesResponse.ok) {
-            const imgData = await imagesResponse.json();
-            (imgData.objects || []).forEach((img: any) => {
-              if (img.image_data?.url) {
-                imageMap.set(img.id, img.image_data.url);
-              }
-            });
-          }
-
-          // Build modifier list map from Square modifier lists
-          const modifierListMap = new Map<string, { id: string; name: string; selectionType: 'SINGLE' | 'MULTIPLE'; modifiers: { id: string; name: string; price: number }[] }>();
-          if (modifierListsResponse.ok) {
-            const modListData = await modifierListsResponse.json();
-            (modListData.objects || []).forEach((modList: any) => {
-              const modListInfo = modList.modifier_list_data;
-              if (modListInfo) {
-                modifierListMap.set(modList.id, {
-                  id: modList.id,
-                  name: modListInfo.name || 'Options',
-                  selectionType: modListInfo.selection_type === 'SINGLE' ? 'SINGLE' : 'MULTIPLE',
-                  modifiers: (modListInfo.modifiers || []).map((mod: any) => ({
-                    id: mod.id,
-                    name: mod.modifier_data?.name || 'Option',
-                    price: (mod.modifier_data?.price_money?.amount || 0) / 100
-                  }))
-                });
-              }
-            });
-          }
-
-          const { isItemSellable, getSellableVariations } = await import('./squareMenuSync');
-          const items = data.objects?.filter((item: any) => isItemSellable(item)).map((item: any) => {
-            const itemData = item.item_data;
-            const firstVariation = getSellableVariations(item)[0];
-            const price = firstVariation?.item_variation_data?.price_money?.amount || 0;
-
-            // Get category name from Square categories
-            // Check both category_id (legacy) and categories array (newer API)
-            let categoryName = 'Menu Items';
-            let categoryId = itemData?.category_id;
-
-            // Try legacy category_id first
-            if (categoryId && categoryMap.has(categoryId)) {
-              categoryName = categoryMap.get(categoryId)!;
-            }
-            // Try categories array (newer Square API uses this)
-            else if (itemData?.categories && itemData.categories.length > 0) {
-              categoryId = itemData.categories[0].id;
-              if (categoryMap.has(categoryId)) {
-                categoryName = categoryMap.get(categoryId)!;
-              }
-            }
-            // Try reporting_category
-            else if (itemData?.reporting_category?.id && categoryMap.has(itemData.reporting_category.id)) {
-              categoryId = itemData.reporting_category.id;
-              categoryName = categoryMap.get(categoryId)!;
-            }
-
-            // Get image URL from Square images
-            let imageUrl: string | undefined;
-            const imageIds = itemData?.image_ids || [];
-            for (const imageId of imageIds) {
-              const url = imageMap.get(imageId);
-              if (url) {
-                imageUrl = url;
-                break;
-              }
-            }
-
-            // Get modifier lists for this item
-            const modifierListInfo = itemData?.modifier_list_info || [];
-            const itemModifierLists = modifierListInfo
-              .map((mlInfo: any) => modifierListMap.get(mlInfo.modifier_list_id))
-              .filter(Boolean);
-
-            return {
-              id: item.id,
-              name: itemData?.name || 'Unknown Item',
-              description: itemData?.description || '',
-              price: price / 100,
-              category: categoryName,
-              categoryId: categoryId,
-              inStock: true,
-              imageUrl: imageUrl,
-              modifierLists: itemModifierLists.length > 0 ? itemModifierLists : undefined
-            };
-          }) || [];
-
-          // Add featured status to items
-          const itemsWithFeaturedStatus = items.map((item: any) => ({
-            ...item,
-            isFeatured: featuredItems.some(featured =>
-              featured.squareId === item.id || featured.squareId === item.squareId
-            ),
-            localId: featuredItems.find(featured =>
-              featured.squareId === item.id || featured.squareId === item.squareId
-            )?.localId || item.id,
-            isAvailable: true, // Default to available
-            stockLevel: null
-          }));
-
-          return res.json({
-            success: true,
-            items: itemsWithFeaturedStatus,
-            source: 'square-direct',
-            count: itemsWithFeaturedStatus.length
-          });
-        }
-      } catch (directError) {
-        console.log('Direct Square API also failed');
-      }
-      
-      // Final fallback to static menu from featured items
-      const staticMenu = [
-        {
-          id: 'static-1',
-          name: 'Chocolate Oreo Chip Pancakes',
-          description: 'Crushed Oreos, Chocolate Chips, Oreo Whipped Cream, Chocolate Ganache',
-          price: 17,
-          category: 'pancakes',
-          inStock: true
-        },
-        {
-          id: 'static-2',
-          name: 'Jesse James Burger',
-          description: 'Applewood Smoked Bacon, Crispy Onions, BBQ Sauce, Cheddar Cheese',
-          price: 16,
-          category: 'burgers',
-          inStock: true
-        },
-        {
-          id: 'static-3',
-          name: 'Peanut Butter Maple Pancakes',
-          description: 'Reese\'s Cups, Nutter Butter Whipped Cream, Peanut Butter Maple Syrup',
-          price: 17,
-          category: 'pancakes',
-          inStock: true
-        },
-        {
-          id: 'static-4',
-          name: 'Brunch Still Hungover',
-          description: 'House Buttermilk Pancakes, Applewood Bacon, Two Eggs Your Way',
-          price: 15,
-          category: 'breakfast',
-          inStock: true
-        },
-        {
-          id: 'static-5',
-          name: 'Banana Walnut Smoked Maple',
-          description: 'Fresh Bananas, Toasted Walnuts, Smoked Maple Syrup',
-          price: 16,
-          category: 'pancakes',
-          inStock: true
-        },
-        {
-          id: 'static-6',
-          name: 'Viking Telle',
-          description: 'Nutella, Strawberries, Banana, Whipped Cream',
-          price: 16,
-          category: 'pancakes',
-          inStock: true
-        }
-      ];
-      console.log('Serving static fallback menu - Square API unavailable');
+      res.setHeader('Cache-Control', 'no-store');
       res.json({
         success: true,
-        items: staticMenu,
-        source: 'static-fallback',
-        count: staticMenu.length
+        items,
+        source: 'square',
+        count: items.length,
+        popularIds: popular.ids,
+        popularSource: popular.source,
+        upsellIds: upsellIds(items)
       });
     } catch (error: any) {
       console.error('Menu fetch error:', error);
-      res.status(500).json({
-        error: 'Failed to fetch menu',
-        message: error.message
-      });
+      res.status(503).json({ error: 'Menu temporarily unavailable', message: error.message });
     }
   });
+
 
   // Admin routes for menu sections management
   app.get('/api/admin/menu-sections', async (req, res) => {
@@ -1532,6 +1265,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('Square sync failed, using cached items:', syncError);
       }
 
+      // Only feature items that are live and sellable in Square right now
+      try {
+        const live = await new SquareMenuSyncService().fetchSquareMenuItems();
+        const liveIds = new Set(live.map(i => i.id));
+        items = items.filter(i => !i.squareId || liveIds.has(i.squareId));
+      } catch (e) {
+        console.log('Featured items: could not verify against Square catalog');
+      }
+
       // Add availability flags
       items = items.map(item => ({
         ...item,
@@ -1541,8 +1283,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const responseData = { items };
 
-      // Cache featured items for 2 hours
-      serverCache.set(CACHE_KEYS.FEATURED_ITEMS, responseData, 120);
+      // Cache featured items for 5 minutes (same as the menu)
+      serverCache.set(CACHE_KEYS.FEATURED_ITEMS, responseData, 5);
 
       res.json(responseData);
     } catch (error: any) {

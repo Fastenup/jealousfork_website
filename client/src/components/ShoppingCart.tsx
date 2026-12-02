@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
+import CompleteYourMeal from '@/components/CompleteYourMeal';
 import { Minus, Plus, ShoppingCart as CartIcon, Trash2, X } from 'lucide-react';
 
 interface ShoppingCartProps {
@@ -118,6 +119,8 @@ export default function ShoppingCart({ onCheckout }: ShoppingCartProps) {
                 })}
               </div>
               
+              <CompleteYourMeal className="mb-3 flex-shrink-0 max-h-48 overflow-y-auto" limit={3} />
+
               <div className="flex-shrink-0 border-t pt-4 space-y-2 bg-white">
                 <div className="flex justify-between text-sm">
                   <span>Subtotal:</span>
