@@ -1,5 +1,5 @@
-import { AREAS, ADDRESS_LINE, AWARD, BIZ, HOURS_SENTENCE, type Area } from "./data";
-import { awardCard, btn, esc, faqHtml, heroPicture, hoursTable, img, media, menuLd, money, render, status, type Faq, type Page } from "./layout";
+import { AREAS, ADDRESS_LINE, AWARD, BIZ, HOURS_SENTENCE, KIAN, type Area } from "./data";
+import { awardCard, btn, esc, faqHtml, heroPicture, hoursTable, img, kianOn, media, menuLd, money, render, status, type Faq, type Page } from "./layout";
 import type { MenuSection, PublicDish } from "./menu";
 import { PHOTOS, type PhotoKey } from "./photos";
 import { LEGAL } from "./legal";
@@ -44,12 +44,17 @@ const strip = (lead: PhotoKey, dishes: PublicDish[], extra: PhotoKey[] = []) => 
 };
 const stripPreload = (key: PhotoKey) => [{ key, sizes: "(min-width:900px) 32vw, 74vw" }];
 
+const kianSlot = () =>
+  kianOn()
+    ? `<div data-kian-slot="booking-phone" class="actions" style="margin-top:14px;align-items:center">${btn(KIAN.waitlist, "Join the waitlist", "", ' rel="noopener"')}<a href="${KIAN.page}" rel="noopener" style="padding:12px 6px;font-weight:600">Order ahead with Kian</a></div>`
+    : `<div data-kian-slot="booking-phone" hidden></div>`;
+
 const visitBlock = (h: "h1" | "h2" = "h2", title = "Find the neon script on SW 42nd St") => `<section class="sec white" id="visit"><div class="wrap split">
 <div class="rv">${media("storefront", "(min-width:960px) 46vw, 100vw")}</div>
 <div><p class="eyebrow">Visit</p><${h} class="addr">${title}</${h}><p class="lead" style="margin-top:22px">${ADDRESS_LINE}, one block south of Bird Road in the Kendall area. Order at the counter or from your table.</p>${hoursTable()}
 <div class="actions">${btn(BIZ.maps, "Get directions", "", ' rel="noopener"')}${btn(`tel:${BIZ.phone}`, `Call ${BIZ.phoneDisplay}`, "oat")}</div>
-<!-- KIAN SLOT: booking and phone integration mounts here. Intentionally empty and hidden until Kian is connected. -->
-<div data-kian-slot="booking-phone" hidden></div></div></div></section>`;
+<!-- KIAN SLOT: booking and phone integration mounts here. Empty and hidden unless KIAN_EMBED=on. -->
+${kianSlot()}</div></div></section>`;
 
 const MORE: [string, string][] = [["/breakfast-near-me", "Breakfast"], ["/brunch", "Brunch"], ["/pancakes", "Pancakes"], ["/sandwiches", "Sandwiches"], ["/burgers", "Burgers"], ["/full-menu", "Full menu"]];
 const moreLinks = (self: string) => `<nav class="links" aria-label="More of the menu">${MORE.filter(([h]) => h !== self).map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</nav>`;

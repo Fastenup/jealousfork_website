@@ -1,4 +1,4 @@
-import { AREAS, ADDRESS_LINE, AWARD, BIZ, HOURS, openStatus, todayName } from "./data";
+import { AREAS, ADDRESS_LINE, AWARD, BIZ, HOURS, KIAN, openStatus, todayName } from "./data";
 import { CSS } from "./css";
 import { PHOTOS, type PhotoKey } from "./photos";
 import { formatDayHours } from "../../shared/defaultHours";
@@ -8,6 +8,7 @@ export const esc = (s: unknown) =>
   String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export const money = (n: number) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
 export const isPreview = () => process.env.PREVIEW_SITE === "true";
+export const kianOn = () => process.env.KIAN_EMBED === "on";
 
 const srcset = (key: PhotoKey) => PHOTOS[key].widths.map((w) => `/img/jf/${key}-${w}.webp ${w}w`).join(", ");
 
@@ -72,6 +73,7 @@ export function restaurantLd() {
     hasMenu: `${BIZ.origin}/full-menu`,
     award: `${AWARD.by} ${AWARD.year}: ${AWARD.line}`,
     sameAs: BIZ.sameAs,
+    ...(kianOn() ? { potentialAction: { "@type": "JoinAction", name: "Join the waitlist", target: KIAN.waitlist } } : {}),
   };
 }
 

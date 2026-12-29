@@ -5,6 +5,12 @@
  */
 import { DEFAULT_HOURS, formatTime, type DayHours } from "../../shared/defaultHours";
 
+/** Kian links. Shown only when KIAN_EMBED=on (preview until Henrik approves it for live). */
+export const KIAN = {
+  waitlist: "https://kian.kaiviu.com/r/jealous-fork/waitlist",
+  page: "https://kian.kaiviu.com/r/jealous-fork",
+} as const;
+
 export const BIZ = {
   name: "Jealous Fork",
   origin: "https://www.jealousfork.com",
