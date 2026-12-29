@@ -55,14 +55,15 @@
 
 /* v2 shared pieces for the ordering pages */
 @layer components {
-  .jf-card { @apply rounded-[22px] border-0 bg-white shadow-none; }
-  .jf-pill { @apply h-[54px] rounded-full px-7 text-base font-semibold; }
   .jf-icon { @apply grid h-10 w-10 flex-shrink-0 place-items-center rounded-full bg-foreground text-background; }
   .jf-price { @apply font-serif tabular-nums leading-none; }
-  .jf-field { @apply h-12 rounded-[14px] bg-white text-base; }
 }
 
+/* these override the base component classes, so they live in the utilities layer */
 @layer utilities {
+  .jf-card { @apply rounded-[22px] border-0 bg-white shadow-none; }
+  .jf-pill { @apply h-[54px] rounded-full px-7 text-base font-semibold; }
+  .jf-field { @apply h-12 rounded-[14px] bg-white text-base; }
   .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
 }
