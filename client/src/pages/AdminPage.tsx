@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import AdminLogin from '@/components/AdminLogin';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import FeaturedItemsAdmin from '@/components/FeaturedItemsAdmin';
 import SquareStatusIndicator from '@/components/SquareStatusIndicator';
 import SquareMenuManager from '@/components/SquareMenuManager';
@@ -9,35 +9,7 @@ import MenuSectionManager from '@/components/MenuSectionManager';
 import InventoryDebugPanel from '@/components/InventoryDebugPanel';
 
 export default function AdminPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    // Check localStorage for authentication status on page load
-    return localStorage.getItem('admin_authenticated') === 'true';
-  });
-  const [showLogin, setShowLogin] = useState(() => {
-    // Only show login if not authenticated
-    return localStorage.getItem('admin_authenticated') !== 'true';
-  });
-
-  // Admin password
-  const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'jealous2025';
-
-  const handleAdminLogin = (password: string): boolean => {
-    if (password === ADMIN_PASSWORD) {
-      setIsAuthenticated(true);
-      setShowLogin(false);
-      // Persist authentication status in localStorage
-      localStorage.setItem('admin_authenticated', 'true');
-      return true;
-    }
-    return false;
-  };
-
-  const handleAdminLogout = () => {
-    setIsAuthenticated(false);
-    setShowLogin(true);
-    // Clear authentication status from localStorage
-    localStorage.removeItem('admin_authenticated');
-  };
+  const { isAuthenticated, showLogin, handleAdminLogin, handleAdminLogout } = useAdminAuth();
 
   // Fetch all Square menu items for verification
   const { data: squareMenu, isLoading: menuLoading } = useQuery({

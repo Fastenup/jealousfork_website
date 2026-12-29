@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import AdminLogin from '@/components/AdminLogin';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { LocationManager } from '@/components/LocationManager';
 import { FeaturedItemsManager } from '@/components/FeaturedItemsManager';
 import { SimplePhotoManager } from '@/components/SimplePhotoManager';
@@ -29,30 +29,7 @@ import {
 import { ManualSyncButton } from '@/components/ManualSyncButton';
 
 export default function ProfessionalAdminPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return localStorage.getItem('admin_authenticated') === 'true';
-  });
-  const [showLogin, setShowLogin] = useState(() => {
-    return localStorage.getItem('admin_authenticated') !== 'true';
-  });
-
-  const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'jealous2025';
-
-  const handleAdminLogin = (password: string): boolean => {
-    if (password === ADMIN_PASSWORD) {
-      setIsAuthenticated(true);
-      setShowLogin(false);
-      localStorage.setItem('admin_authenticated', 'true');
-      return true;
-    }
-    return false;
-  };
-
-  const handleAdminLogout = () => {
-    setIsAuthenticated(false);
-    setShowLogin(true);
-    localStorage.removeItem('admin_authenticated');
-  };
+  const { isAuthenticated, showLogin, handleAdminLogin, handleAdminLogout } = useAdminAuth();
 
   // Test Square API connection
   const { data: testResult, isLoading: testLoading } = useQuery({
