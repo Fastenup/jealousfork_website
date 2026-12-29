@@ -8,6 +8,7 @@ import compression from "compression";
 import { registerThumbs } from "./thumbs";
 import { registerSite } from "./site/router";
 import { isPreview } from "./site/layout";
+import { SITE } from "./site/config";
 import { getSiteMenu } from "./site/menu";
 import dotenv from "dotenv";
 
@@ -16,17 +17,20 @@ dotenv.config({ path: ['.env.local', '.env'] });
 
 const app = express();
 
+const canonicalHost = new URL(SITE.origin).host;
+const apexHost = canonicalHost.replace(/^www\./, '');
+
 // Canonical host enforcement for SEO (avoid duplicate host indexing)
 app.use((req, res, next) => {
   const host = (req.headers.host || '').toLowerCase();
   const proto = (req.headers['x-forwarded-proto'] as string) || req.protocol;
 
-  if (host === 'jealousfork.com') {
-    const redirectUrl = `https://www.jealousfork.com${req.originalUrl || '/'}`;
+  if (canonicalHost.startsWith('www.') && host === apexHost) {
+    const redirectUrl = `https://${canonicalHost}${req.originalUrl || '/'}`;
     return res.redirect(301, redirectUrl);
   }
 
-  if (proto && proto !== 'https' && host.includes('jealousfork.com')) {
+  if (proto && proto !== 'https' && host.includes(apexHost)) {
     return res.redirect(301, `https://${host}${req.originalUrl || '/'}`);
   }
 
@@ -129,7 +133,8 @@ if (isPreview()) {
   }, () => {
     log(`serving on port ${port}`);
     void getSiteMenu(); // warm the server-rendered menu
-    if (isPreview()) return;
+    // Demo and static menu sites have no POS or Google profile to sync.
+    if (isPreview() || SITE.demo || SITE.menu.source !== "square") return;
     // Initialize Square API scheduled sync (9am and 12pm only)
     initializeScheduledSync();
     // Initialize Google Business Profile hours sync (6am daily)

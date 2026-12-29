@@ -2,53 +2,34 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import path from "path";
 import { AREAS, ADDRESS_LINE, BIZ, HOURS_SENTENCE } from "./data";
-import { isPreview, money } from "./layout";
+import { LEGAL_PAGES, isPreview, money, orderOn, orderUrl } from "./layout";
+import { SITE } from "./config";
 import { getSiteMenu, type MenuSection } from "./menu";
 import * as pages from "./pages";
 
-const UPDATED = "2026-12-28"; // bump when page copy changes (sitemap lastmod)
+const on = SITE.sections;
 
 const PAGES: Record<string, (m: MenuSection[]) => string> = {
   "/": pages.home,
   "/full-menu": pages.fullMenu,
-  "/breakfast-near-me": pages.breakfast,
-  "/brunch": pages.brunch,
-  "/pancakes": pages.pancakes,
-  "/sandwiches": pages.sandwiches,
-  "/burgers": pages.burgers,
-  "/about": () => pages.about(),
-  "/visit": () => pages.visit(),
-  "/faq": pages.faq,
-  "/gallery": () => pages.gallery(),
-  "/privacy": () => pages.legal("privacy"),
-  "/terms": () => pages.legal("terms"),
+  ...Object.fromEntries(SITE.landing.map((c) => [c.path, (m: MenuSection[]) => pages.landing(c, m)])),
+  ...(on.about ? { "/about": () => pages.about() } : {}),
+  ...(on.visit ? { "/visit": () => pages.visit() } : {}),
+  ...(on.faq ? { "/faq": pages.faq } : {}),
+  ...(on.gallery ? { "/gallery": () => pages.gallery() } : {}),
+  ...Object.fromEntries(LEGAL_PAGES.map((k) => [`/${k}`, () => pages.legal(k)])),
 };
 const NOINDEX = new Set(["/privacy", "/terms"]);
 
-const REDIRECTS: Record<string, string> = {
-  "/menu": "/full-menu",
-  "/menu.html": "/full-menu",
-  "/breakfast": "/breakfast-near-me",
-  "/pancake": "/pancakes",
-  "/best-affordable-burgers-miami": "/burgers",
-  "/location": "/visit",
-  "/hours": "/visit",
-  "/contact": "/visit",
-};
+const REDIRECTS = SITE.seo.redirects;
 
 const indexedPaths = () => [...Object.keys(PAGES).filter((p) => !NOINDEX.has(p)), ...AREAS.filter((a) => a.indexed).map((a) => `/near/${a.slug}`)];
 
 function sitemap(): string {
-  const images: Record<string, string[]> = {
-    "/": ["hero-720.webp", "room-1080.webp"],
-    "/full-menu": ["blueberry-1080.webp", "steak-720.webp"],
-    "/pancakes": ["blueberry-1080.webp", "oreo-1080.webp"],
-    "/brunch": ["burrata-720.webp"],
-    "/burgers": ["bar-1080.webp"],
-  };
+  const images = SITE.seo.sitemapImages;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${indexedPaths().map((p) => `<url><loc>${BIZ.origin}${p}</loc><lastmod>${UPDATED}</lastmod>${(images[p] || []).map((i) => `<image:image><image:loc>${BIZ.origin}/img/jf/${i}</image:loc></image:image>`).join("")}</url>`).join("\n")}
+${indexedPaths().map((p) => `<url><loc>${BIZ.origin}${p}</loc><lastmod>${SITE.updated}</lastmod>${(images[p] || []).map((i) => `<image:image><image:loc>${BIZ.origin}${SITE.photoBase}/${i}</image:loc></image:image>`).join("")}</url>`).join("\n")}
 </urlset>
 `;
 }
@@ -76,20 +57,23 @@ Sitemap: ${BIZ.origin}/sitemap.xml
 `;
 
 function llms(menu: MenuSection[]): string {
-  const link = (p: string, t: string) => `- [${t}](${BIZ.origin}${p})`;
-  return `# Jealous Fork
+  const link = ([p, t]: string[]) => `- [${t}](${BIZ.origin}${p})`;
+  const facts = [
+    `Address: ${ADDRESS_LINE}${BIZ.note ? ` (${BIZ.note})` : ""}`,
+    `Phone: ${BIZ.phoneDisplay}`,
+    `Hours: ${HOURS_SENTENCE}`,
+    ...(orderOn() ? [`Order online for pickup or delivery during opening hours: ${/^https?:/.test(orderUrl()) ? "" : BIZ.origin}${orderUrl()}`] : []),
+    ...(SITE.reservations ? [`Reservations: ${SITE.reservations.url}`] : []),
+  ];
+  return `# ${BIZ.name}
+${SITE.demo ? `\n${SITE.demo.label}\n` : ""}
+> ${SITE.seo.llmsSummary}
 
-> Pancake, breakfast, brunch and lunch restaurant in the Kendall area of Miami, Florida.
-
-- Address: ${ADDRESS_LINE} (one block south of Bird Road)
-- Phone: ${BIZ.phoneDisplay}
-- Hours: ${HOURS_SENTENCE}
-- Order online for pickup or delivery during opening hours: ${BIZ.origin}/order
-- Reservations: ${BIZ.resy}
+${facts.map((f) => `- ${f}`).join("\n")}
 
 ## Pages
 
-${[link("/full-menu", "Menu and prices"), link("/pancakes", "Pancakes"), link("/breakfast-near-me", "Breakfast"), link("/brunch", "Brunch"), link("/sandwiches", "Sandwiches"), link("/burgers", "Burgers"), link("/visit", "Hours and location"), link("/about", "Story"), link("/faq", "Questions")].join("\n")}
+${SITE.seo.llmsPages.map(link).join("\n")}
 
 ## Menu (live prices, USD before tax)
 ${menu.map((s) => `\n### ${s.name}\n${s.dishes.map((d) => `- ${d.name}: ${money(d.price)}`).join("\n")}`).join("\n")}
@@ -102,7 +86,7 @@ export function registerSite(app: Express) {
   app.use("/fonts", express.static(path.resolve(process.cwd(), "public", "fonts"), { maxAge: "365d", immutable: true }));
 
   app.use(async (req: Request, res: Response, next: NextFunction) => {
-    if (isPreview()) res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    if (isPreview() || SITE.demo) res.setHeader("X-Robots-Tag", "noindex, nofollow");
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     try {
       const trimmed = req.path.length > 1 ? req.path.replace(/\/+$/, "") : req.path;

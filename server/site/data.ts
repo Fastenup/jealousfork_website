@@ -1,54 +1,60 @@
 /**
- * Kian Sites content file for Jealous Fork. Business facts, page copy and FAQ.
- * Prices are never typed here: they come from the live Square menu (menu.ts).
+ * Business facts derived from the site config. Prices are never typed into copy: they come from the menu (menu.ts).
  * Copy rules: no asterisks, no em dashes, nothing we cannot show proof for.
  */
-import { DEFAULT_HOURS, formatTime, type DayHours } from "../../shared/defaultHours";
-
-/** Kian links. Shown only when KIAN_EMBED=on (preview until Henrik approves it for live). */
-export const KIAN = {
-  waitlist: "https://app.kian.kaiviu.com/r/jealous-fork/waitlist",
-  page: "https://app.kian.kaiviu.com/r/jealous-fork",
-} as const;
+import { formatTime, type DayHours } from "../../shared/defaultHours";
+import { SITE } from "./config";
 
 export const BIZ = {
-  name: "Jealous Fork",
-  origin: "https://www.jealousfork.com",
-  phone: "+1-305-699-1430",
-  phoneDisplay: "(305) 699-1430",
-  street: "14417 SW 42nd St",
-  city: "Miami",
-  region: "FL",
-  zip: "33175",
-  lat: 25.7287,
-  lng: -80.428,
-  priceRange: "$$",
-  maps: "https://www.google.com/maps/dir/?api=1&destination=Jealous+Fork%2C+14417+SW+42nd+St%2C+Miami%2C+FL+33175",
-  resy: "https://resy.com/cities/miami-fl/venues/jealous-fork",
-  instagram: "https://www.instagram.com/jealousfork/",
-  facebook: "https://www.facebook.com/JealousEats/",
-  sameAs: [
-    "https://www.yelp.com/biz/jealous-fork-miami",
-    "https://www.tripadvisor.com/Restaurant_Review-g34438-d19668618-Reviews-Jealous_Fork-Miami_Florida.html",
-    "https://www.facebook.com/JealousEats/",
-    "https://www.instagram.com/jealousfork/",
-  ],
-} as const;
+  name: SITE.name,
+  origin: SITE.origin,
+  phone: SITE.phone,
+  phoneDisplay: SITE.phoneDisplay,
+  ...SITE.address,
+  maps: SITE.maps,
+};
+
+export const KIAN = SITE.kian
+  ? {
+      slug: SITE.kian.slug,
+      flow: SITE.kian.flow,
+      page: `https://app.kian.kaiviu.com/r/${SITE.kian.slug}`,
+      action: `https://app.kian.kaiviu.com/r/${SITE.kian.slug}${SITE.kian.flow === "waitlist" ? "/waitlist" : ""}`,
+    }
+  : null;
 
 export const ADDRESS_LINE = `${BIZ.street}, ${BIZ.city}, ${BIZ.region} ${BIZ.zip}`;
-export const HOURS: DayHours[] = DEFAULT_HOURS.regular;
-export const HOURS_SENTENCE = "Tuesday to Thursday 9 AM to 2 PM, Friday to Sunday 9 AM to 3 PM, closed Monday";
+export const HOURS: DayHours[] = SITE.hours;
 
-// Shown as printed on the Travel + Leisure 2023 laurel in the brand library (Henrik approved, 2026-12-28).
-export const AWARD = { by: "Travel + Leisure", year: "2023", line: "5th Best Pancake Restaurant in America" } as const;
+/** Consecutive open days with the same times, as [first, last, opens, closes]. */
+const groups = HOURS.reduce<{ from: string; to: string; opens: string; closes: string; i: number }[]>((acc, d, i) => {
+  if (d.isClosed || !d.opens || !d.closes) return acc;
+  const last = acc[acc.length - 1];
+  if (last && last.i === i - 1 && last.opens === d.opens && last.closes === d.closes) Object.assign(last, { to: d.dayOfWeek, i });
+  else acc.push({ from: d.dayOfWeek, to: d.dayOfWeek, opens: d.opens, closes: d.closes, i });
+  return acc;
+}, []);
+const closedDays = HOURS.filter((d) => d.isClosed).map((d) => d.dayOfWeek);
+const span = (from: string, to: string, n: number) => (from === to ? from.slice(0, n) : `${from.slice(0, n)} to ${to.slice(0, n)}`);
+const bare = (t: string) => formatTime(t).replace(/ (AM|PM)$/, "");
+
+export const HOURS_SENTENCE = [
+  ...groups.map((g) => `${span(g.from, g.to, 9)} ${formatTime(g.opens)} to ${formatTime(g.closes)}`),
+  ...(closedDays.length ? [`closed ${closedDays.join(" and ")}`] : []),
+].join(", ");
+
+export const hoursShort = (sep: string) => [
+  ...groups.map((g) => `${span(g.from, g.to, 3)} ${bare(g.opens)} to ${bare(g.closes)}`),
+  ...(closedDays.length ? [`${closedDays.map((d) => d.slice(0, 3)).join(" and ")} closed`] : []),
+].join(sep);
 
 export function todayName(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "long" }).format(now);
+  return new Intl.DateTimeFormat("en-US", { timeZone: SITE.timezone, weekday: "long" }).format(now);
 }
 
 export function openStatus(now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York", weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    timeZone: SITE.timezone, weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(now);
   const get = (t: string) => parts.find((p) => p.type === t)?.value || "";
   const time = `${get("hour")}:${get("minute")}`;
@@ -68,15 +74,7 @@ export function openStatus(now = new Date()): string {
 export interface Area { slug: string; name: string; indexed: boolean; route?: string }
 
 // Only neighbours with real directions of their own are indexed. The rest stay reachable but noindex.
-const ROUTES: Record<string, string> = {
-  kendall: "From central Kendall, head toward Bird Road (SW 40th St). Drivers coming by the Turnpike can use the Bird Road exit and continue west. Jealous Fork is one block south of Bird Road, at 14417 SW 42nd St.",
-  "west-kendall": "From West Kendall, drive north on SW 147th Ave or SW 137th Ave toward Bird Road (SW 40th St). Jealous Fork is at 14417 SW 42nd St, one block south of Bird Road and between those two avenues.",
-  "kendale-lakes": "From Kendale Lakes, drive north on SW 137th Ave toward Bird Road (SW 40th St), then head west. Jealous Fork is at 14417 SW 42nd St, one block south of Bird Road.",
-  tamiami: "From the Tamiami area, come south on SW 137th Ave or SW 147th Ave to Bird Road (SW 40th St). Jealous Fork is between the two, one block south of Bird Road at 14417 SW 42nd St.",
-};
-const AREA_NAMES = ["Kendall", "West Kendall", "Edgewater", "Midtown Miami", "Wynwood", "Design District", "Upper East Side", "Downtown Miami", "Brickell", "South Beach", "Aventura", "Coral Gables", "Coconut Grove", "Little Havana", "Kendale Lakes", "Tamiami", "Westwood Lakes", "Olympia Heights", "Westchester", "Sunset", "Fontainebleau", "Sweetwater", "Doral", "The Hammocks", "The Crossings", "Dadeland", "Hialeah", "Flagami", "Miami Lakes", "Town and Country", "South Miami", "Pinecrest", "Cutler Bay"];
-
-export const AREAS: Area[] = AREA_NAMES.map((name) => {
+export const AREAS: Area[] = (SITE.sections.areas ? SITE.areas.names : []).map((name) => {
   const slug = name.toLowerCase().replace(/\s+/g, "-");
-  return { slug, name, indexed: slug in ROUTES, route: ROUTES[slug] };
+  return { slug, name, indexed: slug in SITE.areas.routes, route: SITE.areas.routes[slug] };
 });

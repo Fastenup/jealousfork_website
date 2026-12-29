@@ -1,0 +1,1415 @@
+{
+  "slug": "jealous-fork",
+  "updated": "2026-12-28",
+  "name": "Jealous Fork",
+  "origin": "https://www.jealousfork.com",
+  "phone": "+1-305-699-1430",
+  "phoneDisplay": "(305) 699-1430",
+  "address": {
+    "street": "14417 SW 42nd St",
+    "city": "Miami",
+    "region": "FL",
+    "zip": "33175",
+    "note": "one block south of Bird Road"
+  },
+  "geo": {
+    "lat": 25.7287,
+    "lng": -80.428
+  },
+  "timezone": "America/New_York",
+  "hours": [
+    {
+      "dayOfWeek": "Monday",
+      "opens": null,
+      "closes": null,
+      "isClosed": true
+    },
+    {
+      "dayOfWeek": "Tuesday",
+      "opens": "09:00",
+      "closes": "14:00",
+      "isClosed": false
+    },
+    {
+      "dayOfWeek": "Wednesday",
+      "opens": "09:00",
+      "closes": "14:00",
+      "isClosed": false
+    },
+    {
+      "dayOfWeek": "Thursday",
+      "opens": "09:00",
+      "closes": "14:00",
+      "isClosed": false
+    },
+    {
+      "dayOfWeek": "Friday",
+      "opens": "09:00",
+      "closes": "15:00",
+      "isClosed": false
+    },
+    {
+      "dayOfWeek": "Saturday",
+      "opens": "09:00",
+      "closes": "15:00",
+      "isClosed": false
+    },
+    {
+      "dayOfWeek": "Sunday",
+      "opens": "09:00",
+      "closes": "15:00",
+      "isClosed": false
+    }
+  ],
+  "maps": "https://www.google.com/maps/dir/?api=1&destination=Jealous+Fork%2C+14417+SW+42nd+St%2C+Miami%2C+FL+33175",
+  "social": [
+    [
+      "https://www.instagram.com/jealousfork/",
+      "Instagram"
+    ],
+    [
+      "https://www.facebook.com/JealousEats/",
+      "Facebook"
+    ]
+  ],
+  "sameAs": [
+    "https://www.yelp.com/biz/jealous-fork-miami",
+    "https://www.tripadvisor.com/Restaurant_Review-g34438-d19668618-Reviews-Jealous_Fork-Miami_Florida.html",
+    "https://www.facebook.com/JealousEats/",
+    "https://www.instagram.com/jealousfork/"
+  ],
+  "reservations": {
+    "url": "https://resy.com/cities/miami-fl/venues/jealous-fork",
+    "ctaLabel": "Book on Resy",
+    "linkLabel": "Reservations on Resy"
+  },
+  "order": {
+    "builtin": true,
+    "url": "/order",
+    "label": "Order online"
+  },
+  "seo": {
+    "description": "Pancake, brunch and lunch restaurant in the Kendall area of Miami.",
+    "servesCuisine": [
+      "American",
+      "Breakfast",
+      "Brunch",
+      "Pancakes",
+      "Sandwiches",
+      "Burgers"
+    ],
+    "priceRange": "$$",
+    "images": [
+      "/img/jf/og.jpg",
+      "/img/jf/room-1080.webp"
+    ],
+    "ogImage": "/img/jf/og.jpg",
+    "llmsSummary": "Pancake, breakfast, brunch and lunch restaurant in the Kendall area of Miami, Florida.",
+    "llmsPages": [
+      [
+        "/full-menu",
+        "Menu and prices"
+      ],
+      [
+        "/pancakes",
+        "Pancakes"
+      ],
+      [
+        "/breakfast-near-me",
+        "Breakfast"
+      ],
+      [
+        "/brunch",
+        "Brunch"
+      ],
+      [
+        "/sandwiches",
+        "Sandwiches"
+      ],
+      [
+        "/burgers",
+        "Burgers"
+      ],
+      [
+        "/visit",
+        "Hours and location"
+      ],
+      [
+        "/about",
+        "Story"
+      ],
+      [
+        "/faq",
+        "Questions"
+      ]
+    ],
+    "sitemapImages": {
+      "/": [
+        "hero-720.webp",
+        "room-1080.webp"
+      ],
+      "/full-menu": [
+        "blueberry-1080.webp",
+        "steak-720.webp"
+      ],
+      "/pancakes": [
+        "blueberry-1080.webp",
+        "oreo-1080.webp"
+      ],
+      "/brunch": [
+        "burrata-720.webp"
+      ],
+      "/burgers": [
+        "bar-1080.webp"
+      ]
+    },
+    "ga4": "G-R7TF4YG23M",
+    "bingVerification": "FB23385EB2BDB99D30F9204E0DF09417",
+    "redirects": {
+      "/menu": "/full-menu",
+      "/menu.html": "/full-menu",
+      "/breakfast": "/breakfast-near-me",
+      "/pancake": "/pancakes",
+      "/best-affordable-burgers-miami": "/burgers",
+      "/location": "/visit",
+      "/hours": "/visit",
+      "/contact": "/visit"
+    }
+  },
+  "theme": {
+    "colors": {
+      "ink": "#0f0e0c",
+      "paper": "#f7f3ec",
+      "oat": "#ebe3d5",
+      "oat2": "#ddd1bd",
+      "cream": "#efe6d6",
+      "white": "#ffffff",
+      "mute": "#5f584d",
+      "dmute": "#b9ae9b",
+      "shade": "#0a0908"
+    },
+    "radius": "22px",
+    "radiusSmall": "14px",
+    "fonts": {
+      "display": {
+        "family": "JF Display",
+        "src": "/fonts/bricolage-display-latin.woff2",
+        "weight": "500 700",
+        "preload": true
+      },
+      "fallback": {
+        "family": "JF Fallback",
+        "local": [
+          "Arial Narrow",
+          "Roboto Condensed",
+          "Arial"
+        ],
+        "sizeAdjust": "86%",
+        "ascent": "104%",
+        "descent": "26%"
+      },
+      "body": {
+        "family": "Inter",
+        "faces": [
+          {
+            "weight": "400",
+            "src": "/fonts/inter-latin-400-normal.woff2"
+          },
+          {
+            "weight": "600",
+            "src": "/fonts/inter-latin-600-normal.woff2"
+          }
+        ]
+      }
+    }
+  },
+  "logo": {
+    "dark": "/img/jf/logo-ink.webp",
+    "light": "/img/jf/logo-cream.webp",
+    "w": 297,
+    "h": 400,
+    "height": 54,
+    "footerHeight": 104
+  },
+  "photoBase": "/img/jf",
+  "photos": {
+    "hero": {
+      "alt": "Caramel pancake stack with vanilla ice cream in front of the Jealous Fork script logo",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "blueberry": {
+      "alt": "Lemon curd and blueberry pancake stack with ricotta cream on a white plate",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "oreo": {
+      "alt": "Chocolate Oreo chip pancake stack",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "banana": {
+      "alt": "Banana walnut pancake stack",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "tiramisu": {
+      "alt": "Brunch and Still Hungover pancake stack with espresso crumbs",
+      "widths": [
+        240,
+        480,
+        720
+      ],
+      "w": 720,
+      "h": 720
+    },
+    "strawberry": {
+      "alt": "Strawberry cheesecake pancake stack on a granite counter",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "classic": {
+      "alt": "Classic pancake stack with butter and maple syrup",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "pour": {
+      "alt": "Syrup pouring over a buttered pancake stack",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "salmon": {
+      "alt": "Smoked salmon pancake with capers and red onion",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "chicken": {
+      "alt": "Savory chicken pancake stack topped with cilantro",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "frenchtoast": {
+      "alt": "French toast topped with strawberries and cream",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "steak": {
+      "alt": "Steak sandwich cut in half with a cup of fries",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "breakfastsandwich": {
+      "alt": "Breakfast sandwich stacked between two small pancakes",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "bacon": {
+      "alt": "Bacon fanned on a spindle with a maple dipping sauce",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "burrata": {
+      "alt": "Smoked burrata with cherry tomatoes and toasted ciabatta",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "eggs": {
+      "alt": "Scrambled eggs on a plate",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "matcha": {
+      "alt": "Matcha latte held in the dining room",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "latte": {
+      "alt": "Latte art in a coffee cup",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "room": {
+      "alt": "The Jealous Fork dining room full of guests at brunch",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 720
+    },
+    "bar": {
+      "alt": "The dining room and marble counter before opening",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 720
+    },
+    "storefront": {
+      "alt": "Jealous Fork storefront at night with the neon script sign",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "door": {
+      "alt": "Guests lined up outside the Jealous Fork front door",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "founders": {
+      "alt": "Joaquin Ortiz and Henrik Telle in aprons in the kitchen",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "anniversary": {
+      "alt": "Joaquin and Henrik celebrating one year at the restaurant counter",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "truck": {
+      "alt": "The black Jealous Fork food truck parked at sunset",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 720
+    },
+    "truckguests": {
+      "alt": "Guests waiting at the Jealous Fork food truck window",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "flip": {
+      "alt": "A pancake flipping in the air",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "herowide": {
+      "alt": "Maple syrup pouring onto a buttered pancake stack",
+      "widths": [
+        960,
+        1440,
+        1920
+      ],
+      "w": 1920,
+      "h": 1200
+    },
+    "herotall": {
+      "alt": "Honey butter melting down a tall pancake stack as syrup pours",
+      "widths": [
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1800
+    },
+    "roomwide": {
+      "alt": "The Jealous Fork dining room full of guests at brunch",
+      "widths": [
+        960,
+        1440,
+        1920
+      ],
+      "w": 1920,
+      "h": 1080
+    },
+    "team": {
+      "alt": "The Jealous Fork crew jumping and laughing in front of the black food truck",
+      "widths": [
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "truckwide": {
+      "alt": "The black Jealous Fork food truck parked at sunset",
+      "widths": [
+        960,
+        1440,
+        1920
+      ],
+      "w": 1920,
+      "h": 1080
+    }
+  },
+  "menu": {
+    "source": "square",
+    "sections": {
+      "award-winning pancakes": "Pancakes",
+      "starters & shareable": "Starters and Shareable",
+      "eggs": "Eggs",
+      "sandwiches buns & bread": "Sandwiches, Buns and Bread",
+      "specials": "Specials",
+      "sides": "Sides",
+      "dessert": "Dessert",
+      "hot & cold n/a bev": "Coffee and Drinks",
+      "virgin cocktails": "Virgin Cocktails",
+      "cocktails": "Cocktails",
+      "pilsner lager & misc": "Beer",
+      "ipa": "IPA",
+      "ale": "Ales",
+      "porter & stout": "Porter and Stout",
+      "wit weiss & wheat": "Wheat Beer",
+      "sparkling & white wine": "Sparkling and White Wine",
+      "red wine": "Red Wine",
+      "soda & water": "Soda and Water",
+      "menu items": "More"
+    },
+    "hidden": [
+      "apps",
+      "burgers",
+      "fries"
+    ],
+    "photoByDish": {
+      "lemon curd and blueberry pancake": "blueberry",
+      "chocolate oreo chip pancake": "oreo",
+      "banana walnut pancake": "banana",
+      "brunch and still hungover pancake": "tiramisu",
+      "strawberry cheesecake pancake": "strawberry",
+      "to die for traditional pancake": "classic",
+      "viking telle pancake": "salmon",
+      "chicken thigh high pancake": "chicken",
+      "pan perdu (french toast)": "frenchtoast",
+      "steak sandwich": "steak",
+      "the breakfast sandwich": "breakfastsandwich",
+      "bacon spindle": "bacon",
+      "smoked burrata": "burrata",
+      "scrambled eggs": "eggs"
+    },
+    "fixes": [
+      [
+        "Sandwhich",
+        "Sandwich"
+      ],
+      [
+        "Holliday",
+        "Holiday"
+      ],
+      [
+        "Matcha Late\\b",
+        "Matcha Latte"
+      ]
+    ]
+  },
+  "sets": {
+    "pancakes": {
+      "section": "award-winning pancakes"
+    },
+    "burger": {
+      "names": [
+        "the classic burger"
+      ]
+    },
+    "plates": {
+      "names": [
+        "the breakfast sandwich",
+        "bulls eye breakfast",
+        "cowboy breakfast",
+        "pan perdu (french toast)",
+        "to die for traditional pancake"
+      ]
+    },
+    "eggsSides": [
+      {
+        "section": "eggs"
+      },
+      {
+        "names": [
+          "single bacon",
+          "hash brown",
+          "side fruit"
+        ]
+      }
+    ],
+    "coffee": {
+      "names": [
+        "cafe con leche",
+        "cortadito",
+        "espresso",
+        "americano",
+        "cappuccino",
+        "orange juice"
+      ]
+    },
+    "shared": {
+      "section": "starters & shareable"
+    },
+    "brunchDrinks": {
+      "names": [
+        "bottomless mimosa",
+        "pineapple orange mimosa",
+        "sangria red",
+        "michelada",
+        "french 75 martini",
+        "virgin pomegranate mojito"
+      ]
+    },
+    "sandwiches": {
+      "section": "sandwiches buns & bread"
+    },
+    "burgers": {
+      "names": [
+        "the classic burger",
+        "plain cheese burger"
+      ]
+    },
+    "burgerSides": {
+      "names": [
+        "side fries"
+      ]
+    }
+  },
+  "awards": [
+    {
+      "by": "Travel + Leisure",
+      "year": "2023",
+      "line": "5th Best Pancake Restaurant in America",
+      "image": "/img/jf/award-tl-2023.webp",
+      "w": 360,
+      "h": 344,
+      "proof": "Travel + Leisure 2023 laurel in the brand library, approved by Henrik 2026-12-28"
+    }
+  ],
+  "reviews": [],
+  "kian": {
+    "slug": "jealous-fork",
+    "flow": "waitlist",
+    "secondaryLabel": "Order ahead with Kian"
+  },
+  "sections": {
+    "hero": true,
+    "statement": true,
+    "marquee": true,
+    "featured": true,
+    "index": true,
+    "story": true,
+    "award": true,
+    "reviews": false,
+    "visit": true,
+    "faq": true,
+    "about": true,
+    "gallery": true,
+    "areas": true,
+    "order": true,
+    "kian": true,
+    "poweredBy": true
+  },
+  "nav": {
+    "main": [
+      [
+        "/full-menu",
+        "Menu"
+      ],
+      [
+        "/pancakes",
+        "Pancakes"
+      ],
+      [
+        "/brunch",
+        "Brunch"
+      ],
+      [
+        "/about",
+        "Story"
+      ],
+      [
+        "/visit",
+        "Visit"
+      ]
+    ],
+    "sheet": [
+      [
+        "/full-menu",
+        "Full menu"
+      ],
+      [
+        "/pancakes",
+        "Pancakes"
+      ],
+      [
+        "/breakfast-near-me",
+        "Breakfast"
+      ],
+      [
+        "/brunch",
+        "Brunch"
+      ],
+      [
+        "/sandwiches",
+        "Sandwiches"
+      ],
+      [
+        "/burgers",
+        "Burgers"
+      ],
+      [
+        "/about",
+        "Our story"
+      ],
+      [
+        "/visit",
+        "Hours and location"
+      ],
+      [
+        "/faq",
+        "Questions"
+      ]
+    ],
+    "more": [
+      [
+        "/breakfast-near-me",
+        "Breakfast"
+      ],
+      [
+        "/brunch",
+        "Brunch"
+      ],
+      [
+        "/pancakes",
+        "Pancakes"
+      ],
+      [
+        "/sandwiches",
+        "Sandwiches"
+      ],
+      [
+        "/burgers",
+        "Burgers"
+      ],
+      [
+        "/full-menu",
+        "Full menu"
+      ]
+    ],
+    "eat": [
+      [
+        "/full-menu",
+        "Full menu"
+      ],
+      [
+        "/breakfast-near-me",
+        "Breakfast"
+      ],
+      [
+        "/brunch",
+        "Brunch"
+      ],
+      [
+        "/pancakes",
+        "Pancakes"
+      ],
+      [
+        "/sandwiches",
+        "Sandwiches"
+      ],
+      [
+        "/burgers",
+        "Burgers"
+      ]
+    ],
+    "visit": [
+      [
+        "/visit",
+        "Hours and location"
+      ],
+      [
+        "/about",
+        "Our story"
+      ],
+      [
+        "/gallery",
+        "Photos"
+      ],
+      [
+        "/faq",
+        "Questions"
+      ]
+    ]
+  },
+  "footer": {
+    "cta": "Pancakes, <span>Tuesday through Sunday.</span>"
+  },
+  "home": {
+    "title": "Jealous Fork | Pancake Brunch in Kendall, Miami",
+    "description": "Pancake stacks, breakfast, brunch, sandwiches and burgers at {address}. Menu with prices, hours and online ordering.",
+    "h1": "Pancakes worth <em>being jealous of</em>",
+    "lead": "Breakfast, brunch and lunch in Kendall, Miami. Thick pancake stacks, savory plates and coffee.",
+    "heroTall": "herotall",
+    "heroWide": "herowide",
+    "statement": "A breakfast, brunch {pic:latte} and lunch restaurant at 14417 SW 42nd St. <span>Thick pancake stacks {pic:oreo} savory plates and coffee, Tuesday through Sunday.</span>",
+    "marquee": {
+      "set": "pancakes",
+      "strip": " pancake"
+    },
+    "featured": {
+      "eyebrow": "From the griddle",
+      "h2": "The pancakes",
+      "lead": "Sweet and savory stacks[[, {range:pancakes}]].",
+      "button": [
+        "/pancakes",
+        "All pancakes"
+      ],
+      "dishes": [
+        "lemon curd and blueberry pancake",
+        "chocolate oreo chip pancake",
+        "viking telle pancake",
+        "chicken thigh high pancake"
+      ]
+    },
+    "index": {
+      "eyebrow": "Beyond the stack",
+      "h2": "Breakfast, brunch <em>and lunch</em>",
+      "rows": [
+        {
+          "href": "/breakfast-near-me",
+          "title": "Breakfast",
+          "photo": "breakfastsandwich",
+          "text": "Breakfast sandwiches, eggs and coffee from 9 AM."
+        },
+        {
+          "href": "/brunch",
+          "title": "Brunch",
+          "photo": "burrata",
+          "text": "Shared plates, pancakes and drinks."
+        },
+        {
+          "href": "/sandwiches",
+          "title": "Sandwiches",
+          "photo": "steak",
+          "text": "Steak sandwich, French toast and more."
+        },
+        {
+          "href": "/burgers",
+          "title": "Burgers",
+          "photo": "bar",
+          "text": [
+            "The Classic Burger, {price:the classic burger}, served during the day.",
+            "The Classic Burger, served during the day."
+          ]
+        }
+      ]
+    },
+    "story": {
+      "photo": "truckwide",
+      "eyebrow": "Our story",
+      "h2": "It started in a <em>black food truck</em>",
+      "text": "Joaquin Ortiz and Henrik Telle began Jealous Fork as a pancake truck, then opened the restaurant in Kendall.",
+      "button": [
+        "/about",
+        "Read the story"
+      ]
+    }
+  },
+  "visit": {
+    "title": "Hours and Location, SW 42nd St | Jealous Fork Miami",
+    "description": "{address}. {hours}. Phone {phone}.",
+    "heading": "Find the neon script on SW 42nd St",
+    "lead": "{address}, one block south of Bird Road in the Kendall area. Order at the counter or from your table.",
+    "photo": "storefront",
+    "faqTitle": "Before you come",
+    "faqs": [
+      {
+        "q": "When is Jealous Fork open?",
+        "a": "{hours}."
+      },
+      {
+        "q": "Where is Jealous Fork?",
+        "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+      },
+      {
+        "q": "Is there parking?",
+        "a": "The restaurant is in a shopping plaza with a parking lot in front."
+      },
+      {
+        "q": "How do I order at the restaurant?",
+        "a": "Order at the counter or from your table."
+      }
+    ]
+  },
+  "fullMenu": {
+    "title": "Menu and Prices | Jealous Fork, Kendall Miami",
+    "description": "The full Jealous Fork menu with prices: pancakes, breakfast, brunch, sandwiches, coffee and drinks. Order online for pickup or delivery.",
+    "h1": "Menu and prices",
+    "lead": "Pulled from our point of sale, so the dishes and prices match what we are selling. Prices are in US dollars before tax.",
+    "schemaName": "Jealous Fork menu"
+  },
+  "landing": [
+    {
+      "path": "/breakfast-near-me",
+      "crumb": "Breakfast",
+      "title": "Breakfast in Kendall, Miami From 9 AM | Jealous Fork",
+      "description": "Looking for breakfast near you in Kendall? Breakfast sandwiches, eggs, French toast, pancakes and cafe con leche, with prices and hours.",
+      "h1": "Breakfast in Kendall, <em>from 9 AM</em>",
+      "photo": "breakfastsandwich",
+      "lead": "Jealous Fork serves breakfast at {address}, Tuesday through Sunday from 9 AM.[[ Breakfast plates run {range:plates}.]] Eat in, pick up or get delivery.",
+      "featured": [
+        "pan perdu (french toast)",
+        "scrambled eggs",
+        "to die for traditional pancake"
+      ],
+      "tables": [
+        [
+          "Breakfast plates",
+          "plates"
+        ],
+        [
+          "Eggs and sides",
+          "eggsSides"
+        ],
+        [
+          "Coffee and juice",
+          "coffee"
+        ]
+      ],
+      "story": {
+        "h2": "Coffee first, <em>then the griddle</em>",
+        "text": "Cafe con leche, cortadito, espresso drinks and matcha are on the menu all morning, next to eggs, French toast and pancakes.",
+        "photo": "latte"
+      },
+      "faqTitle": "Breakfast questions",
+      "faqs": [
+        {
+          "q": "What time does breakfast start?",
+          "a": "We open at 9 AM. {hours}."
+        },
+        {
+          "q": "What is on the breakfast menu?",
+          "a": [
+            "{list:plates}.",
+            "Breakfast sandwiches, eggs, French toast and pancakes."
+          ]
+        },
+        {
+          "q": "Do you serve French toast?",
+          "a": [
+            "Yes. It is listed as Pan Perdu, {price:pan perdu (french toast)}, with creme anglaise and your choice of setup.",
+            "See the menu for current French toast."
+          ]
+        },
+        {
+          "q": "Where is Jealous Fork?",
+          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+        },
+        {
+          "q": "Can I order online?",
+          "a": "Yes. Order for pickup or delivery on this website during opening hours."
+        }
+      ]
+    },
+    {
+      "path": "/brunch",
+      "crumb": "Brunch",
+      "title": "Brunch in Kendall, Miami | Jealous Fork",
+      "description": "Brunch near you in Kendall: shared plates, sweet and savory pancakes, mimosas and coffee. Menu with prices, weekend hours and directions.",
+      "h1": "Brunch in Kendall, <em>plates for the table</em>",
+      "photo": "burrata",
+      "lead": "Brunch at Jealous Fork means a few plates in the middle and a pancake stack each. We are at {address}, open until 3 PM Friday, Saturday and Sunday.[[ Shared plates run {range:shared}.]]",
+      "featured": [
+        "bacon spindle",
+        "lemon curd and blueberry pancake",
+        "viking telle pancake"
+      ],
+      "tables": [
+        [
+          "Starters and shareable",
+          "shared"
+        ],
+        [
+          "Brunch drinks",
+          "brunchDrinks"
+        ]
+      ],
+      "story": {
+        "h2": "Bring <em>the table</em>",
+        "text": "Brunch works best shared. You can book through Resy, and order at the counter or from your table.",
+        "photo": "room"
+      },
+      "faqTitle": "Brunch questions",
+      "faqs": [
+        {
+          "q": "What are the weekend brunch hours?",
+          "a": "Friday, Saturday and Sunday from 9 AM to 3 PM. Tuesday to Thursday from 9 AM to 2 PM. Closed Monday."
+        },
+        {
+          "q": "Do you take reservations for brunch?",
+          "a": "Reservations are handled through Resy and depend on availability."
+        },
+        {
+          "q": "Is there parking?",
+          "a": "Yes, the restaurant is in a shopping plaza with a parking lot in front, on SW 42nd St near SW 144th Ave."
+        },
+        {
+          "q": "Is there a bottomless mimosa?",
+          "a": [
+            "Yes, the bottomless mimosa is {price:bottomless mimosa}.",
+            "Please call us for current drink offers."
+          ]
+        },
+        {
+          "q": "Where is Jealous Fork?",
+          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+        }
+      ]
+    },
+    {
+      "path": "/pancakes",
+      "crumb": "Pancakes",
+      "title": "Pancakes in Miami, Kendall: Menu and Prices | Jealous Fork",
+      "description": "Pancakes near you in Kendall: thick sweet and savory stacks including lemon curd blueberry, Oreo, banana walnut and smoked salmon. Prices listed.",
+      "h1": "Thick pancake stacks, <em>sweet or savory</em>",
+      "photo": "blueberry",
+      "lead": "Jealous Fork is a pancake restaurant at {address}.[[ There are {count:pancakes} pancake items on the menu, {range:pancakes}.]] Lemon curd and blueberry, Oreo, smoked salmon and chicken are among them.",
+      "featured": [
+        "chocolate oreo chip pancake",
+        "banana walnut pancake",
+        "strawberry cheesecake pancake"
+      ],
+      "tables": [
+        [
+          "Every pancake on the menu",
+          "pancakes"
+        ]
+      ],
+      "story": {
+        "h2": "From <em>the griddle</em>",
+        "text": "Pancake stacks are what Jealous Fork started with on the food truck, and they still lead the menu.",
+        "photo": "flip"
+      },
+      "faqTitle": "Pancake questions",
+      "faqs": [
+        {
+          "q": "How much are pancakes at Jealous Fork?",
+          "a": [
+            "Pancake items run {range:pancakes} before tax.",
+            "See the menu for current prices."
+          ]
+        },
+        {
+          "q": "Do you have a gluten free pancake?",
+          "a": [
+            "Yes, a gluten free pancake is on the menu at {price:gluten free pancake}. Tell us about any allergy before you order, because our kitchen also handles wheat.",
+            "Please call us about gluten free options."
+          ]
+        },
+        {
+          "q": "Are there savory pancakes?",
+          "a": "Yes. The Viking Telle comes with smoked salmon and the Chicken Thigh High with chicken, corn and black bean salsa."
+        },
+        {
+          "q": "When is Jealous Fork open?",
+          "a": "{hours}."
+        },
+        {
+          "q": "Where is Jealous Fork?",
+          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+        }
+      ]
+    },
+    {
+      "path": "/sandwiches",
+      "crumb": "Sandwiches",
+      "title": "Sandwiches in Kendall, Miami | Jealous Fork",
+      "description": "Sandwiches near you in Kendall: steak sandwich, breakfast sandwich, French toast and burgers, with prices, hours and online ordering.",
+      "h1": "Sandwiches, buns <em>and bread</em>",
+      "photo": "steak",
+      "lead": "Steak sandwich, breakfast sandwich, French toast and burgers at {address}.[[ Prices run {range:sandwiches}.]] Order ahead for pickup or delivery.",
+      "featured": [
+        "the breakfast sandwich",
+        "pan perdu (french toast)"
+      ],
+      "tables": [
+        [
+          "Sandwiches, buns and bread",
+          "sandwiches"
+        ]
+      ],
+      "story": {
+        "h2": "Start with <em>the steak sandwich</em>",
+        "text": "The steak sandwich comes with aged white Cheddar, fresh horseradish and spring greens.",
+        "photo": "door"
+      },
+      "faqTitle": "Sandwich questions",
+      "faqs": [
+        {
+          "q": "What sandwiches do you serve?",
+          "a": [
+            "{list:sandwiches}.",
+            "See the menu for current sandwiches."
+          ]
+        },
+        {
+          "q": "Can I pick up a sandwich for lunch?",
+          "a": "Yes. Order online during opening hours and pick it up at the restaurant. We close at 2 PM Tuesday to Thursday and 3 PM Friday to Sunday."
+        },
+        {
+          "q": "Where is Jealous Fork?",
+          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+        }
+      ]
+    },
+    {
+      "path": "/burgers",
+      "crumb": "Burgers",
+      "title": "Burgers in Kendall, Miami at Lunch | Jealous Fork",
+      "description": "A burger near you in Kendall: The Classic Burger with cheddar and That Secret sauce, served during daytime hours. Price and directions.",
+      "h1": "A daytime burger <em>in Kendall</em>",
+      "photo": "bar",
+      "stripExtra": [
+        "room",
+        "door"
+      ],
+      "lead": "The Classic Burger[[ ({price:the classic burger})]] has cheddar, That Secret sauce, tomato, onion and spring greens. Served at {address} during opening hours, daytime only.",
+      "featured": [],
+      "tables": [
+        [
+          "Burgers",
+          "burgers"
+        ],
+        [
+          "Add a side",
+          "burgerSides"
+        ]
+      ],
+      "story": {
+        "h2": "Lunch, <em>not late night</em>",
+        "text": "Our burgers are part of the daytime menu. We close at 2 PM Tuesday to Thursday and 3 PM Friday to Sunday.",
+        "photo": "matcha"
+      },
+      "faqTitle": "Burger questions",
+      "faqs": [
+        {
+          "q": "What is on the Classic Burger?",
+          "a": [
+            "{desc:burger}.",
+            "Cheddar cheese, That Secret sauce, tomato, onion and spring greens."
+          ]
+        },
+        {
+          "q": "Do you serve burgers for dinner?",
+          "a": "No. Burgers are served during our daytime hours only."
+        },
+        {
+          "q": "When is Jealous Fork open?",
+          "a": "{hours}."
+        },
+        {
+          "q": "Where is Jealous Fork?",
+          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+        }
+      ]
+    }
+  ],
+  "about": {
+    "crumb": "Our story",
+    "title": "Our Story: From Food Truck to Kendall | Jealous Fork",
+    "description": "How Joaquin Ortiz and Henrik Telle took Jealous Fork from a pancake food truck to a restaurant on SW 42nd St in Miami.",
+    "h1": "Two friends, <em>one griddle</em>",
+    "lead": "Jealous Fork is run by Joaquin Ortiz and Henrik Telle. It began as a pancake food truck and grew into the restaurant on SW 42nd St.",
+    "photo": "founders",
+    "stripExtra": [
+      "team",
+      "truck",
+      "anniversary"
+    ],
+    "chapters": [
+      {
+        "eyebrow": "Chapter one",
+        "h2": "First, <em>the truck</em>",
+        "text": "A black truck with a script logo and a pancake menu. Guests lined up at the window, and the stacks got taller.",
+        "photo": "truckguests",
+        "tone": "oat"
+      },
+      {
+        "eyebrow": "Chapter two",
+        "h2": "Then, <em>a room of our own</em>",
+        "text": "The Kendall restaurant gave the pancakes a counter, a dining room and a full kitchen for breakfast, brunch and lunch.",
+        "photo": "roomwide",
+        "flip": true,
+        "wide": true,
+        "actions": true
+      }
+    ]
+  },
+  "faq": {
+    "title": "Questions and Answers | Jealous Fork Kendall",
+    "description": "Hours, location, online ordering, delivery, reservations and gluten free options at Jealous Fork in Kendall, Miami.",
+    "h1": "Questions, <em>answered</em>",
+    "lead": "Hours, ordering, delivery, reservations and allergies. Still unsure? Call us and we will help.",
+    "faqs": [
+      {
+        "q": "When is Jealous Fork open?",
+        "a": "{hours}."
+      },
+      {
+        "q": "Where is Jealous Fork?",
+        "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+      },
+      {
+        "q": "Can I order online?",
+        "a": "Yes. Order for pickup or delivery on this website during opening hours."
+      },
+      {
+        "q": "Do you deliver?",
+        "a": "Yes. Online checkout offers pickup and delivery. The delivery fee is shown before you pay."
+      },
+      {
+        "q": "Do you take reservations?",
+        "a": "Reservations are handled through Resy and depend on availability."
+      },
+      {
+        "q": "How do I order at the restaurant?",
+        "a": "Order at the counter or from your table."
+      },
+      {
+        "q": "Do you have a gluten free pancake?",
+        "a": [
+          "Yes, at {price:gluten free pancake}. Tell us about any allergy before you order, because our kitchen also handles wheat.",
+          "Please call us about gluten free options."
+        ]
+      },
+      {
+        "q": "Do you serve coffee?",
+        "a": [
+          "Yes. Cafe con leche is {price:cafe con leche}, and there are espresso drinks, chai and matcha.",
+          "Yes, including cafe con leche and espresso drinks."
+        ]
+      },
+      {
+        "q": "Are you open for dinner?",
+        "a": "No. Jealous Fork serves breakfast, brunch and lunch only."
+      }
+    ]
+  },
+  "gallery": {
+    "crumb": "Photos",
+    "title": "Photos: Pancakes, Brunch and the Room | Jealous Fork",
+    "description": "Photos of pancake stacks, brunch plates, the dining room and the food truck at Jealous Fork in Kendall, Miami.",
+    "lead": "Pancake stacks, brunch plates, the room on SW 42nd St and the truck where it started.",
+    "photos": [
+      "hero",
+      "pour",
+      "oreo",
+      "salmon",
+      "frenchtoast",
+      "tiramisu",
+      "banana",
+      "strawberry",
+      "bacon",
+      "matcha",
+      "room",
+      "bar",
+      "founders",
+      "truck",
+      "storefront",
+      "flip"
+    ]
+  },
+  "areas": {
+    "names": [
+      "Kendall",
+      "West Kendall",
+      "Edgewater",
+      "Midtown Miami",
+      "Wynwood",
+      "Design District",
+      "Upper East Side",
+      "Downtown Miami",
+      "Brickell",
+      "South Beach",
+      "Aventura",
+      "Coral Gables",
+      "Coconut Grove",
+      "Little Havana",
+      "Kendale Lakes",
+      "Tamiami",
+      "Westwood Lakes",
+      "Olympia Heights",
+      "Westchester",
+      "Sunset",
+      "Fontainebleau",
+      "Sweetwater",
+      "Doral",
+      "The Hammocks",
+      "The Crossings",
+      "Dadeland",
+      "Hialeah",
+      "Flagami",
+      "Miami Lakes",
+      "Town and Country",
+      "South Miami",
+      "Pinecrest",
+      "Cutler Bay"
+    ],
+    "routes": {
+      "kendall": "From central Kendall, head toward Bird Road (SW 40th St). Drivers coming by the Turnpike can use the Bird Road exit and continue west. Jealous Fork is one block south of Bird Road, at 14417 SW 42nd St.",
+      "west-kendall": "From West Kendall, drive north on SW 147th Ave or SW 137th Ave toward Bird Road (SW 40th St). Jealous Fork is at 14417 SW 42nd St, one block south of Bird Road and between those two avenues.",
+      "kendale-lakes": "From Kendale Lakes, drive north on SW 137th Ave toward Bird Road (SW 40th St), then head west. Jealous Fork is at 14417 SW 42nd St, one block south of Bird Road.",
+      "tamiami": "From the Tamiami area, come south on SW 137th Ave or SW 147th Ave to Bird Road (SW 40th St). Jealous Fork is between the two, one block south of Bird Road at 14417 SW 42nd St."
+    },
+    "title": "Breakfast and Brunch Near {area} | Jealous Fork",
+    "description": "Pancakes, breakfast and brunch near {area} at {address}. Directions, hours and menu.",
+    "h1": "Breakfast and brunch <em>near {area}</em>",
+    "faqQuestion": "How do I get to Jealous Fork from {area}?",
+    "fallbackLead": "Jealous Fork is at {address}.",
+    "photo": "pour",
+    "tableCaption": "Start with these",
+    "dishes": [
+      "lemon curd and blueberry pancake",
+      "chocolate oreo chip pancake",
+      "viking telle pancake",
+      "to die for traditional pancake"
+    ]
+  },
+  "notFound": {
+    "h1": "That page is not <em>on the menu</em>",
+    "lead": "Try the menu, or come see us on SW 42nd St."
+  }
+}

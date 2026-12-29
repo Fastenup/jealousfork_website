@@ -1,57 +1,22 @@
 // Server-side menu for crawlable pages. Same Square source and presentation rules as /api/menu.
 import { SquareMenuSyncService } from "../squareMenuSync";
 import { presentMenuItems } from "../menuConfig";
+import { SITE, readSiteFile } from "./config";
 import type { PhotoKey } from "./photos";
 
 export interface PublicDish { id: string; name: string; description: string; price: number; photo?: PhotoKey }
 export interface MenuSection { key: string; name: string; note?: string; dishes: PublicDish[] }
 
-// Order and display names. Square categories not listed still show, at the end.
-const SECTIONS: Record<string, string> = {
-  "award-winning pancakes": "Pancakes",
-  "starters & shareable": "Starters and Shareable",
-  "eggs": "Eggs",
-  "sandwiches buns & bread": "Sandwiches, Buns and Bread",
-  "specials": "Specials",
-  "sides": "Sides",
-  "dessert": "Dessert",
-  "hot & cold n/a bev": "Coffee and Drinks",
-  "virgin cocktails": "Virgin Cocktails",
-  "cocktails": "Cocktails",
-  "pilsner lager & misc": "Beer",
-  "ipa": "IPA",
-  "ale": "Ales",
-  "porter & stout": "Porter and Stout",
-  "wit weiss & wheat": "Wheat Beer",
-  "sparkling & white wine": "Sparkling and White Wine",
-  "red wine": "Red Wine",
-  "soda & water": "Soda and Water",
-  "menu items": "More",
-};
-// Retired evening concept categories still exist in Square and are never shown.
-const HIDDEN = new Set(["apps", "burgers", "fries"]);
+// Order and display names. Categories not listed still show, at the end.
+const SECTIONS = SITE.menu.sections;
+// Retired categories that still exist in the POS and are never shown.
+const HIDDEN = new Set(SITE.menu.hidden);
+const PHOTO_BY_DISH = SITE.menu.photoByDish;
+// Typos carried in the POS catalog, corrected for display only.
+const FIXES = SITE.menu.fixes.map(([from, to]) => [new RegExp(from, "g"), to] as const);
 
-const PHOTO_BY_DISH: Record<string, PhotoKey> = {
-  "lemon curd and blueberry pancake": "blueberry",
-  "chocolate oreo chip pancake": "oreo",
-  "banana walnut pancake": "banana",
-  "brunch and still hungover pancake": "tiramisu",
-  "strawberry cheesecake pancake": "strawberry",
-  "to die for traditional pancake": "classic",
-  "viking telle pancake": "salmon",
-  "chicken thigh high pancake": "chicken",
-  "pan perdu (french toast)": "frenchtoast",
-  "steak sandwich": "steak",
-  "the breakfast sandwich": "breakfastsandwich",
-  "bacon spindle": "bacon",
-  "smoked burrata": "burrata",
-  "scrambled eggs": "eggs",
-};
-
-// Typos carried in the Square catalog, corrected for display only.
 const clean = (s: string) =>
-  (s || "")
-    .replace(/Sandwhich/g, "Sandwich").replace(/Holliday/g, "Holiday").replace(/Matcha Late\b/g, "Matcha Latte")
+  FIXES.reduce((out, [from, to]) => out.replace(from, to), s || "")
     .replace(/\*/g, "").replace(/\s*[\u2013\u2014]\s*/g, ", ").replace(/\s+/g, " ").trim();
 const title = (s: string) => clean(s).replace(/^./, (c) => c.toUpperCase());
 const catKey = (name: string) => (name || "menu items").toLowerCase().replace(/,/g, "").replace(/\s+/g, " ").trim();
@@ -78,6 +43,16 @@ const TTL = 60 * 1000;
 let cache: { at: number; sections: MenuSection[] } | null = null;
 let inflight: Promise<void> | null = null;
 
+type Item = Parameters<typeof buildSections>[0][number];
+
+/** A static menu file is the same item list Square gives: { "items": [{ id, name, description, price, category }] }. */
+function fileMenu(): MenuSection[] {
+  const raw = SITE.menu.file ? readSiteFile(SITE.menu.file) : null;
+  if (!raw) throw new Error(`Menu file missing for ${SITE.slug}`);
+  return buildSections((JSON.parse(raw) as { items: Item[] }).items);
+}
+const staticSections = SITE.menu.source === "file" ? fileMenu() : null;
+
 function refresh(): Promise<void> {
   inflight ??= (async () => {
     try {
@@ -94,6 +69,7 @@ function refresh(): Promise<void> {
 
 /** Stale-while-revalidate: only the very first request ever waits on Square. */
 export async function getSiteMenu(): Promise<MenuSection[]> {
+  if (staticSections) return staticSections;
   if (!cache) await Promise.race([refresh(), new Promise((r) => setTimeout(r, 8000))]);
   else if (Date.now() - cache.at > TTL) void refresh();
   return cache?.sections ?? [];
