@@ -9,8 +9,6 @@ import { DEFAULT_HOURS, formatTime, type DayHours } from "../../shared/defaultHo
 export const KIAN = {
   waitlist: "https://app.kian.kaiviu.com/r/jealous-fork/waitlist",
   page: "https://app.kian.kaiviu.com/r/jealous-fork",
-  embed: "https://app.kian.kaiviu.com/embed.js",
-  slug: "jealous-fork",
 } as const;
 
 export const BIZ = {
