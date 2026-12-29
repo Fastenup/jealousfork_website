@@ -23,8 +23,10 @@ for (const p of paths) {
   }
   if ((body.match(/<h1/g) || []).length !== 1) fail.push(`${p}: needs exactly one h1`);
   if (!/<link rel="canonical"/.test(body)) fail.push(`${p}: no canonical`);
+  if (!/"@type":"Restaurant"/.test(body)) fail.push(`${p}: no Restaurant JSON-LD`);
+  if (/data-kian-(points|rewards)/.test(body)) console.log(`note: ${p} has a loyalty slot (loyalty.enabled)`);
   for (const m of body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
-    try { for (const n of JSON.parse(m[1])["@graph"]) types.add(n["@type"] + (n.potentialAction ? ` (${n.potentialAction["@type"]})` : "")); }
+    try { for (const n of JSON.parse(m[1])["@graph"]) types.add(n["@type"] + (n.potentialAction ? ` (${[n.potentialAction].flat().map((a) => a["@type"]).join("+")})` : "")); }
     catch { fail.push(`${p}: JSON-LD does not parse`); }
   }
   const text = body.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ");

@@ -1,3 +1,4 @@
+import { KianPointsLine } from "@/components/KianPointsLine";
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -145,6 +146,7 @@ export default function ShoppingCart({ onCheckout }: ShoppingCartProps) {
                   <span>Total:</span>
                   <span className="jf-price text-3xl">${state.total.toFixed(2)}</span>
                 </div>
+                  <KianPointsLine context="cart" />
                 
                 <Button 
                   className="jf-pill mt-3 w-full"

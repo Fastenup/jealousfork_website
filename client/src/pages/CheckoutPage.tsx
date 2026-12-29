@@ -1,3 +1,4 @@
+import { KianPointsLine } from "@/components/KianPointsLine";
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useCart } from '@/contexts/CartContext';
 import { useLocation } from 'wouter';
@@ -605,6 +606,7 @@ export default function CheckoutPage() {
                     <span>Total:</span>
                     <span className="jf-price text-4xl">${cartState.total.toFixed(2)}</span>
                   </div>
+                  <KianPointsLine context="checkout" />
                 </div>
               </CardContent>
             </Card>

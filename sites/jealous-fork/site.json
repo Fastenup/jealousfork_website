@@ -1,67 +1,9 @@
 {
   "slug": "jealous-fork",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "name": "Jealous Fork",
   "origin": "https://www.jealousfork.com",
-  "phone": "+1-305-699-1430",
-  "phoneDisplay": "(305) 699-1430",
-  "address": {
-    "street": "14417 SW 42nd St",
-    "city": "Miami",
-    "region": "FL",
-    "zip": "33175",
-    "note": "one block south of Bird Road"
-  },
-  "geo": {
-    "lat": 25.7287,
-    "lng": -80.428
-  },
   "timezone": "America/New_York",
-  "hours": [
-    {
-      "dayOfWeek": "Monday",
-      "opens": null,
-      "closes": null,
-      "isClosed": true
-    },
-    {
-      "dayOfWeek": "Tuesday",
-      "opens": "09:00",
-      "closes": "14:00",
-      "isClosed": false
-    },
-    {
-      "dayOfWeek": "Wednesday",
-      "opens": "09:00",
-      "closes": "14:00",
-      "isClosed": false
-    },
-    {
-      "dayOfWeek": "Thursday",
-      "opens": "09:00",
-      "closes": "14:00",
-      "isClosed": false
-    },
-    {
-      "dayOfWeek": "Friday",
-      "opens": "09:00",
-      "closes": "15:00",
-      "isClosed": false
-    },
-    {
-      "dayOfWeek": "Saturday",
-      "opens": "09:00",
-      "closes": "15:00",
-      "isClosed": false
-    },
-    {
-      "dayOfWeek": "Sunday",
-      "opens": "09:00",
-      "closes": "15:00",
-      "isClosed": false
-    }
-  ],
-  "maps": "https://www.google.com/maps/dir/?api=1&destination=Jealous+Fork%2C+14417+SW+42nd+St%2C+Miami%2C+FL+33175",
   "social": [
     [
       "https://www.instagram.com/jealousfork/",
@@ -981,272 +923,6 @@
     "lead": "Pulled from our point of sale, so the dishes and prices match what we are selling. Prices are in US dollars before tax.",
     "schemaName": "Jealous Fork menu"
   },
-  "landing": [
-    {
-      "path": "/breakfast-near-me",
-      "crumb": "Breakfast",
-      "title": "Breakfast in Kendall, Miami From 9 AM | Jealous Fork",
-      "description": "Looking for breakfast near you in Kendall? Breakfast sandwiches, eggs, French toast, pancakes and cafe con leche, with prices and hours.",
-      "h1": "Breakfast in Kendall, <em>from 9 AM</em>",
-      "photo": "breakfastsandwich",
-      "lead": "Jealous Fork serves breakfast at {address}, Tuesday through Sunday from 9 AM.[[ Breakfast plates run {range:plates}.]] Eat in, pick up or get delivery.",
-      "featured": [
-        "pan perdu (french toast)",
-        "scrambled eggs",
-        "to die for traditional pancake"
-      ],
-      "tables": [
-        [
-          "Breakfast plates",
-          "plates"
-        ],
-        [
-          "Eggs and sides",
-          "eggsSides"
-        ],
-        [
-          "Coffee and juice",
-          "coffee"
-        ]
-      ],
-      "story": {
-        "h2": "Coffee first, <em>then the griddle</em>",
-        "text": "Cafe con leche, cortadito, espresso drinks and matcha are on the menu all morning, next to eggs, French toast and pancakes.",
-        "photo": "latte"
-      },
-      "faqTitle": "Breakfast questions",
-      "faqs": [
-        {
-          "q": "What time does breakfast start?",
-          "a": "We open at 9 AM. {hours}."
-        },
-        {
-          "q": "What is on the breakfast menu?",
-          "a": [
-            "{list:plates}.",
-            "Breakfast sandwiches, eggs, French toast and pancakes."
-          ]
-        },
-        {
-          "q": "Do you serve French toast?",
-          "a": [
-            "Yes. It is listed as Pan Perdu, {price:pan perdu (french toast)}, with creme anglaise and your choice of setup.",
-            "See the menu for current French toast."
-          ]
-        },
-        {
-          "q": "Where is Jealous Fork?",
-          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
-        },
-        {
-          "q": "Can I order online?",
-          "a": "Yes. Order for pickup or delivery on this website during opening hours."
-        }
-      ]
-    },
-    {
-      "path": "/brunch",
-      "crumb": "Brunch",
-      "title": "Brunch in Kendall, Miami | Jealous Fork",
-      "description": "Brunch near you in Kendall: shared plates, sweet and savory pancakes, mimosas and coffee. Menu with prices, weekend hours and directions.",
-      "h1": "Brunch in Kendall, <em>plates for the table</em>",
-      "photo": "burrata",
-      "lead": "Brunch at Jealous Fork means a few plates in the middle and a pancake stack each. We are at {address}, open until 3 PM Friday, Saturday and Sunday.[[ Shared plates run {range:shared}.]]",
-      "featured": [
-        "bacon spindle",
-        "lemon curd and blueberry pancake",
-        "viking telle pancake"
-      ],
-      "tables": [
-        [
-          "Starters and shareable",
-          "shared"
-        ],
-        [
-          "Brunch drinks",
-          "brunchDrinks"
-        ]
-      ],
-      "story": {
-        "h2": "Bring <em>the table</em>",
-        "text": "Brunch works best shared. You can book through Resy, and order at the counter or from your table.",
-        "photo": "room"
-      },
-      "faqTitle": "Brunch questions",
-      "faqs": [
-        {
-          "q": "What are the weekend brunch hours?",
-          "a": "Friday, Saturday and Sunday from 9 AM to 3 PM. Tuesday to Thursday from 9 AM to 2 PM. Closed Monday."
-        },
-        {
-          "q": "Do you take reservations for brunch?",
-          "a": "Reservations are handled through Resy and depend on availability."
-        },
-        {
-          "q": "Is there parking?",
-          "a": "Yes, the restaurant is in a shopping plaza with a parking lot in front, on SW 42nd St near SW 144th Ave."
-        },
-        {
-          "q": "Is there a bottomless mimosa?",
-          "a": [
-            "Yes, the bottomless mimosa is {price:bottomless mimosa}.",
-            "Please call us for current drink offers."
-          ]
-        },
-        {
-          "q": "Where is Jealous Fork?",
-          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
-        }
-      ]
-    },
-    {
-      "path": "/pancakes",
-      "crumb": "Pancakes",
-      "title": "Pancakes in Miami, Kendall: Menu and Prices | Jealous Fork",
-      "description": "Pancakes near you in Kendall: thick sweet and savory stacks including lemon curd blueberry, Oreo, banana walnut and smoked salmon. Prices listed.",
-      "h1": "Thick pancake stacks, <em>sweet or savory</em>",
-      "photo": "blueberry",
-      "lead": "Jealous Fork is a pancake restaurant at {address}.[[ There are {count:pancakes} pancake items on the menu, {range:pancakes}.]] Lemon curd and blueberry, Oreo, smoked salmon and chicken are among them.",
-      "featured": [
-        "chocolate oreo chip pancake",
-        "banana walnut pancake",
-        "strawberry cheesecake pancake"
-      ],
-      "tables": [
-        [
-          "Every pancake on the menu",
-          "pancakes"
-        ]
-      ],
-      "story": {
-        "h2": "From <em>the griddle</em>",
-        "text": "Pancake stacks are what Jealous Fork started with on the food truck, and they still lead the menu.",
-        "photo": "flip"
-      },
-      "faqTitle": "Pancake questions",
-      "faqs": [
-        {
-          "q": "How much are pancakes at Jealous Fork?",
-          "a": [
-            "Pancake items run {range:pancakes} before tax.",
-            "See the menu for current prices."
-          ]
-        },
-        {
-          "q": "Do you have a gluten free pancake?",
-          "a": [
-            "Yes, a gluten free pancake is on the menu at {price:gluten free pancake}. Tell us about any allergy before you order, because our kitchen also handles wheat.",
-            "Please call us about gluten free options."
-          ]
-        },
-        {
-          "q": "Are there savory pancakes?",
-          "a": "Yes. The Viking Telle comes with smoked salmon and the Chicken Thigh High with chicken, corn and black bean salsa."
-        },
-        {
-          "q": "When is Jealous Fork open?",
-          "a": "{hours}."
-        },
-        {
-          "q": "Where is Jealous Fork?",
-          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
-        }
-      ]
-    },
-    {
-      "path": "/sandwiches",
-      "crumb": "Sandwiches",
-      "title": "Sandwiches in Kendall, Miami | Jealous Fork",
-      "description": "Sandwiches near you in Kendall: steak sandwich, breakfast sandwich, French toast and burgers, with prices, hours and online ordering.",
-      "h1": "Sandwiches, buns <em>and bread</em>",
-      "photo": "steak",
-      "lead": "Steak sandwich, breakfast sandwich, French toast and burgers at {address}.[[ Prices run {range:sandwiches}.]] Order ahead for pickup or delivery.",
-      "featured": [
-        "the breakfast sandwich",
-        "pan perdu (french toast)"
-      ],
-      "tables": [
-        [
-          "Sandwiches, buns and bread",
-          "sandwiches"
-        ]
-      ],
-      "story": {
-        "h2": "Start with <em>the steak sandwich</em>",
-        "text": "The steak sandwich comes with aged white Cheddar, fresh horseradish and spring greens.",
-        "photo": "door"
-      },
-      "faqTitle": "Sandwich questions",
-      "faqs": [
-        {
-          "q": "What sandwiches do you serve?",
-          "a": [
-            "{list:sandwiches}.",
-            "See the menu for current sandwiches."
-          ]
-        },
-        {
-          "q": "Can I pick up a sandwich for lunch?",
-          "a": "Yes. Order online during opening hours and pick it up at the restaurant. We close at 2 PM Tuesday to Thursday and 3 PM Friday to Sunday."
-        },
-        {
-          "q": "Where is Jealous Fork?",
-          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
-        }
-      ]
-    },
-    {
-      "path": "/burgers",
-      "crumb": "Burgers",
-      "title": "Burgers in Kendall, Miami at Lunch | Jealous Fork",
-      "description": "A burger near you in Kendall: The Classic Burger with cheddar and That Secret sauce, served during daytime hours. Price and directions.",
-      "h1": "A daytime burger <em>in Kendall</em>",
-      "photo": "bar",
-      "stripExtra": [
-        "room",
-        "door"
-      ],
-      "lead": "The Classic Burger[[ ({price:the classic burger})]] has cheddar, That Secret sauce, tomato, onion and spring greens. Served at {address} during opening hours, daytime only.",
-      "featured": [],
-      "tables": [
-        [
-          "Burgers",
-          "burgers"
-        ],
-        [
-          "Add a side",
-          "burgerSides"
-        ]
-      ],
-      "story": {
-        "h2": "Lunch, <em>not late night</em>",
-        "text": "Our burgers are part of the daytime menu. We close at 2 PM Tuesday to Thursday and 3 PM Friday to Sunday.",
-        "photo": "matcha"
-      },
-      "faqTitle": "Burger questions",
-      "faqs": [
-        {
-          "q": "What is on the Classic Burger?",
-          "a": [
-            "{desc:burger}.",
-            "Cheddar cheese, That Secret sauce, tomato, onion and spring greens."
-          ]
-        },
-        {
-          "q": "Do you serve burgers for dinner?",
-          "a": "No. Burgers are served during our daytime hours only."
-        },
-        {
-          "q": "When is Jealous Fork open?",
-          "a": "{hours}."
-        },
-        {
-          "q": "Where is Jealous Fork?",
-          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
-        }
-      ]
-    }
-  ],
   "about": {
     "crumb": "Our story",
     "title": "Our Story: From Food Truck to Kendall | Jealous Fork",
@@ -1411,5 +1087,342 @@
   "notFound": {
     "h1": "That page is not <em>on the menu</em>",
     "lead": "Try the menu, or come see us on SW 42nd St."
-  }
+  },
+  "locations": [
+    {
+      "slug": "kendall",
+      "area": "Kendall",
+      "address": {
+        "street": "14417 SW 42nd St",
+        "city": "Miami",
+        "region": "FL",
+        "zip": "33175",
+        "note": "one block south of Bird Road"
+      },
+      "geo": {
+        "lat": 25.7287,
+        "lng": -80.428
+      },
+      "phone": "+1-305-699-1430",
+      "phoneDisplay": "(305) 699-1430",
+      "hours": [
+        {
+          "dayOfWeek": "Monday",
+          "opens": null,
+          "closes": null,
+          "isClosed": true
+        },
+        {
+          "dayOfWeek": "Tuesday",
+          "opens": "09:00",
+          "closes": "14:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Wednesday",
+          "opens": "09:00",
+          "closes": "14:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Thursday",
+          "opens": "09:00",
+          "closes": "14:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Friday",
+          "opens": "09:00",
+          "closes": "15:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Saturday",
+          "opens": "09:00",
+          "closes": "15:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Sunday",
+          "opens": "09:00",
+          "closes": "15:00",
+          "isClosed": false
+        }
+      ],
+      "maps": "https://www.google.com/maps/dir/?api=1&destination=Jealous+Fork%2C+14417+SW+42nd+St%2C+Miami%2C+FL+33175",
+      "photo": "storefront"
+    }
+  ],
+  "cta": {
+    "sticky": "order"
+  },
+  "loyalty": {
+    "enabled": false
+  },
+  "categories": [
+    {
+      "path": "/breakfast-near-me",
+      "crumb": "Breakfast",
+      "title": "Breakfast in Kendall, Miami From 9 AM | Jealous Fork",
+      "description": "Looking for breakfast near you in Kendall? Breakfast sandwiches, eggs, French toast, pancakes and cafe con leche, with prices and hours.",
+      "h1": "Breakfast in Kendall, <em>from 9 AM</em>",
+      "photo": "breakfastsandwich",
+      "lead": "Jealous Fork serves breakfast at {address}, Tuesday through Sunday from 9 AM.[[ Breakfast plates run {range:plates}.]] Eat in, pick up or get delivery.",
+      "featured": [
+        "pan perdu (french toast)",
+        "scrambled eggs",
+        "to die for traditional pancake"
+      ],
+      "tables": [
+        [
+          "Breakfast plates",
+          "plates"
+        ],
+        [
+          "Eggs and sides",
+          "eggsSides"
+        ],
+        [
+          "Coffee and juice",
+          "coffee"
+        ]
+      ],
+      "story": {
+        "h2": "Coffee first, <em>then the griddle</em>",
+        "text": "Cafe con leche, cortadito, espresso drinks and matcha are on the menu all morning, next to eggs, French toast and pancakes.",
+        "photo": "latte"
+      },
+      "faqTitle": "Breakfast questions",
+      "faqs": [
+        {
+          "q": "What time does breakfast start?",
+          "a": "We open at 9 AM. {hours}."
+        },
+        {
+          "q": "What is on the breakfast menu?",
+          "a": [
+            "{list:plates}.",
+            "Breakfast sandwiches, eggs, French toast and pancakes."
+          ]
+        },
+        {
+          "q": "Do you serve French toast?",
+          "a": [
+            "Yes. It is listed as Pan Perdu, {price:pan perdu (french toast)}, with creme anglaise and your choice of setup.",
+            "See the menu for current French toast."
+          ]
+        },
+        {
+          "q": "Where is Jealous Fork?",
+          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+        },
+        {
+          "q": "Can I order online?",
+          "a": "Yes. Order for pickup or delivery on this website during opening hours."
+        }
+      ]
+    },
+    {
+      "path": "/brunch",
+      "crumb": "Brunch",
+      "title": "Brunch in Kendall, Miami | Jealous Fork",
+      "description": "Brunch near you in Kendall: shared plates, sweet and savory pancakes, mimosas and coffee. Menu with prices, weekend hours and directions.",
+      "h1": "Brunch in Kendall, <em>plates for the table</em>",
+      "photo": "burrata",
+      "lead": "Brunch at Jealous Fork means a few plates in the middle and a pancake stack each. We are at {address}, open until 3 PM Friday, Saturday and Sunday.[[ Shared plates run {range:shared}.]]",
+      "featured": [
+        "bacon spindle",
+        "lemon curd and blueberry pancake",
+        "viking telle pancake"
+      ],
+      "tables": [
+        [
+          "Starters and shareable",
+          "shared"
+        ],
+        [
+          "Brunch drinks",
+          "brunchDrinks"
+        ]
+      ],
+      "story": {
+        "h2": "Bring <em>the table</em>",
+        "text": "Brunch works best shared. You can book through Resy, and order at the counter or from your table.",
+        "photo": "room"
+      },
+      "faqTitle": "Brunch questions",
+      "faqs": [
+        {
+          "q": "What are the weekend brunch hours?",
+          "a": "Friday, Saturday and Sunday from 9 AM to 3 PM. Tuesday to Thursday from 9 AM to 2 PM. Closed Monday."
+        },
+        {
+          "q": "Do you take reservations for brunch?",
+          "a": "Reservations are handled through Resy and depend on availability."
+        },
+        {
+          "q": "Is there parking?",
+          "a": "Yes, the restaurant is in a shopping plaza with a parking lot in front, on SW 42nd St near SW 144th Ave."
+        },
+        {
+          "q": "Is there a bottomless mimosa?",
+          "a": [
+            "Yes, the bottomless mimosa is {price:bottomless mimosa}.",
+            "Please call us for current drink offers."
+          ]
+        },
+        {
+          "q": "Where is Jealous Fork?",
+          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+        }
+      ]
+    },
+    {
+      "path": "/pancakes",
+      "crumb": "Pancakes",
+      "title": "Pancakes in Miami, Kendall: Menu and Prices | Jealous Fork",
+      "description": "Pancakes near you in Kendall: thick sweet and savory stacks including lemon curd blueberry, Oreo, banana walnut and smoked salmon. Prices listed.",
+      "h1": "Pancakes in <em>Kendall, Miami</em>",
+      "photo": "blueberry",
+      "lead": "Jealous Fork is a pancake restaurant at {address}.[[ There are {count:pancakes} pancake items on the menu, {range:pancakes}.]] Lemon curd and blueberry, Oreo, smoked salmon and chicken are among them.",
+      "featured": [
+        "chocolate oreo chip pancake",
+        "banana walnut pancake",
+        "strawberry cheesecake pancake"
+      ],
+      "tables": [
+        [
+          "Every pancake on the menu",
+          "pancakes"
+        ]
+      ],
+      "story": {
+        "h2": "From <em>the griddle</em>",
+        "text": "Pancake stacks are what Jealous Fork started with on the food truck, and they still lead the menu.",
+        "photo": "flip"
+      },
+      "faqTitle": "Pancake questions",
+      "faqs": [
+        {
+          "q": "How much are pancakes at Jealous Fork?",
+          "a": [
+            "Pancake items run {range:pancakes} before tax.",
+            "See the menu for current prices."
+          ]
+        },
+        {
+          "q": "Do you have a gluten free pancake?",
+          "a": [
+            "Yes, a gluten free pancake is on the menu at {price:gluten free pancake}. Tell us about any allergy before you order, because our kitchen also handles wheat.",
+            "Please call us about gluten free options."
+          ]
+        },
+        {
+          "q": "Are there savory pancakes?",
+          "a": "Yes. The Viking Telle comes with smoked salmon and the Chicken Thigh High with chicken, corn and black bean salsa."
+        },
+        {
+          "q": "When is Jealous Fork open?",
+          "a": "{hours}."
+        },
+        {
+          "q": "Where is Jealous Fork?",
+          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+        }
+      ]
+    },
+    {
+      "path": "/sandwiches",
+      "crumb": "Sandwiches",
+      "title": "Sandwiches in Kendall, Miami | Jealous Fork",
+      "description": "Sandwiches near you in Kendall: steak sandwich, breakfast sandwich, French toast and burgers, with prices, hours and online ordering.",
+      "h1": "Sandwiches in <em>Kendall, Miami</em>",
+      "photo": "steak",
+      "lead": "Steak sandwich, breakfast sandwich, French toast and burgers at {address}.[[ Prices run {range:sandwiches}.]] Order ahead for pickup or delivery.",
+      "featured": [
+        "the breakfast sandwich",
+        "pan perdu (french toast)"
+      ],
+      "tables": [
+        [
+          "Sandwiches, buns and bread",
+          "sandwiches"
+        ]
+      ],
+      "story": {
+        "h2": "Start with <em>the steak sandwich</em>",
+        "text": "The steak sandwich comes with aged white Cheddar, fresh horseradish and spring greens.",
+        "photo": "door"
+      },
+      "faqTitle": "Sandwich questions",
+      "faqs": [
+        {
+          "q": "What sandwiches do you serve?",
+          "a": [
+            "{list:sandwiches}.",
+            "See the menu for current sandwiches."
+          ]
+        },
+        {
+          "q": "Can I pick up a sandwich for lunch?",
+          "a": "Yes. Order online during opening hours and pick it up at the restaurant. We close at 2 PM Tuesday to Thursday and 3 PM Friday to Sunday."
+        },
+        {
+          "q": "Where is Jealous Fork?",
+          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+        }
+      ]
+    },
+    {
+      "path": "/burgers",
+      "crumb": "Burgers",
+      "title": "Burgers in Kendall, Miami at Lunch | Jealous Fork",
+      "description": "A burger near you in Kendall: The Classic Burger with cheddar and That Secret sauce, served during daytime hours. Price and directions.",
+      "h1": "A daytime burger <em>in Kendall</em>",
+      "photo": "bar",
+      "stripExtra": [
+        "room",
+        "door"
+      ],
+      "lead": "The Classic Burger[[ ({price:the classic burger})]] has cheddar, That Secret sauce, tomato, onion and spring greens. Served at {address} during opening hours, daytime only.",
+      "featured": [],
+      "tables": [
+        [
+          "Burgers",
+          "burgers"
+        ],
+        [
+          "Add a side",
+          "burgerSides"
+        ]
+      ],
+      "story": {
+        "h2": "Lunch, <em>not late night</em>",
+        "text": "Our burgers are part of the daytime menu. We close at 2 PM Tuesday to Thursday and 3 PM Friday to Sunday.",
+        "photo": "matcha"
+      },
+      "faqTitle": "Burger questions",
+      "faqs": [
+        {
+          "q": "What is on the Classic Burger?",
+          "a": [
+            "{desc:burger}.",
+            "Cheddar cheese, That Secret sauce, tomato, onion and spring greens."
+          ]
+        },
+        {
+          "q": "Do you serve burgers for dinner?",
+          "a": "No. Burgers are served during our daytime hours only."
+        },
+        {
+          "q": "When is Jealous Fork open?",
+          "a": "{hours}."
+        },
+        {
+          "q": "Where is Jealous Fork?",
+          "a": "{address}, in the Kendall area of Miami, one block south of Bird Road. Phone {phone}."
+        }
+      ]
+    }
+  ]
 }

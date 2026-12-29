@@ -24,7 +24,7 @@ The hour assumes the assets are in hand. DNS changes and owner approval wait on 
 - [ ] Logo, dark and light versions (webp or svg)
 - [ ] 10 to 20 real photos the restaurant owns: one tall hero, one wide hero (1920px or more), room, dishes
 - [ ] Menu source: Square access token, application id and location id, or a price list for `menu.json`
-- [ ] Hours for all 7 days, confirmed by the owner
+- [ ] For every location: address, phone and hours for all 7 days, confirmed by the owner
 - [ ] Address, geocoded (US Census geocoder, free), phone, social and listing links
 - [ ] Keywords: city, neighbourhoods, 3 to 6 dishes people search for
 - [ ] Kian slug and flow (`waitlist` or `reserve`)
@@ -57,11 +57,15 @@ Any copy field marked (T) may use: `{name} {address} {city} {phone} {hours} {hou
 | `updated` | Sitemap lastmod. Bump when copy changes |
 | `name`, `legalName` | Trading name; optional legal name in the footer |
 | `origin` | Canonical origin, `https://www.example.com`. A `www.` origin also redirects the bare domain |
-| `phone`, `phoneDisplay` | `+1-...` and `(305) ...` |
-| `address.{street,city,region,zip,note}` | `note` is a short landmark used in llms.txt |
-| `geo.{lat,lng}`, `timezone` | Map point, IANA zone |
-| `hours[7]` | Monday to Sunday: `dayOfWeek, opens, closes` ("09:00"), `isClosed`. Hours text is derived from this |
-| `maps` | Directions link |
+| `locations[]` | One entry per store, at least one. The first is primary (header, footer, category and area pages). See Location pages |
+| `locations[].{slug,area}` | URL `/locations/<slug>`; neighbourhood used in title and H1 |
+| `locations[].address.{street,city,region,zip,note}` | `note` is a short landmark used in llms.txt and on the page |
+| `locations[].{geo,phone,phoneDisplay,maps,photo}` | Map point, `+1-...` and `(305) ...`, directions link, photo key |
+| `locations[].orderUrl` | Optional order page for that store |
+| `timezone` | IANA zone |
+| `locations[].hours[7]` | Monday to Sunday: `dayOfWeek, opens, closes` ("09:00"), `isClosed`. All hours text, the open/closed pill and JSON-LD come from this one record |
+| `cta.sticky` | `order` (default) or `kian`. See Sticky button |
+| `loyalty.enabled` | Default `false`. See Loyalty slots |
 | `social[]`, `sameAs[]` | Footer `[url, label]` pairs; JSON-LD profile links |
 | `reservations.{url,ctaLabel,linkLabel}` | Optional third party booking link |
 | `order.{builtin,url,label}` | `builtin: true` serves the Square ordering app at `/order`. Otherwise `url` is the external order page, or `null` |
@@ -89,14 +93,56 @@ Any copy field marked (T) may use: `{name} {address} {city} {phone} {hours} {hou
 | `home.*` | `title, description`(T)`, h1, lead`(T)`, heroTall, heroWide, statement`(T)`, marquee{set,strip}, featured{eyebrow,h2,lead`(T)`,button,dishes}, index{eyebrow,h2,rows[{href,title,photo,text`(T)`}]}, story{photo,eyebrow,h2,text`(T)`,button}` |
 | `visit.*` | `title, description`(T)`, heading, lead`(T)`, photo, faqTitle, faqs`(T). The first FAQ must be the opening hours one (area pages reuse it) |
 | `fullMenu.*` | `title, description`(T)`, h1, lead`(T)`, schemaName` |
-| `landing[]` | Keyword pages: `path, crumb, title, description`(T)`, h1, lead`(T)`, photo, stripExtra, featured[], tables[[caption,set]], story{h2,text`(T)`,photo}, faqTitle, faqs`(T). Use "X near you in <city>" titles |
+| `categories[]` | Food category pages: `path, crumb, title, description`(T)`, h1, lead`(T)`, photo, stripExtra, featured[], tables[[caption,set]], story{h2,text`(T)`,photo}, faqTitle, faqs`(T). Title and H1 must each name the primary city or area, or the server will not start |
 | `about.*` | `crumb, title, description, h1, lead, photo, stripExtra, chapters[{eyebrow,h2,text,photo,tone,flip,wide,actions}]` |
 | `faq.*`, `gallery.*` | `title, description, h1, lead, faqs`; `crumb, title, description, lead, photos[]` |
 | `areas.*` | `names[], routes{slug: directions}, title, description, h1, faqQuestion, fallbackLead` (use `{area}`)`, photo, tableCaption, dishes[]` |
 | `notFound.{h1,lead}` | 404 page |
 
-Generated from the above: JSON-LD (Restaurant, Menu, FAQPage, BreadcrumbList, JoinAction or ReserveAction), meta,
-canonical, sitemap.xml, robots.txt, llms.txt, area pages.
+Generated from the above: JSON-LD (Restaurant on every page including the ordering app shell, Menu on the full menu
+and category pages, FAQPage, BreadcrumbList, JoinAction or ReserveAction, OrderAction on location pages), meta,
+canonical, sitemap.xml, robots.txt, llms.txt, location pages and area pages.
+
+## Location pages
+
+`locations[]` gives one page per store at `/locations/<slug>`: its own hours and open status, phone, address, map link,
+order button, Restaurant JSON-LD with OrderAction, and links to the other stores. Header, footer and phone dock on that
+page use that store's details. Footers link every location. The built in ordering app supports one Square location; for
+several stores give each an `orderUrl`.
+
+## Food category pages
+
+`categories[]` gives pages such as "Pancakes in Kendall, Miami": copy, photo strip, priced dish tables, FAQ and a
+Menu JSON-LD of the dishes on that page. Aim for 6 or more dishes and distinct copy per page.
+
+## Menu photos
+
+Each row on the full menu uses, in order: the POS (Square) item image, resized by `/thumb`; the `menu.photoByDish`
+config photo; a clean text-only row. Jealous Fork on 2026-12-29: 20 of 102 items have a photo
+(19 Square, 1 config), 82 show the no-photo row. Adding photos to Square items raises this with no code change.
+
+```
+curl -s <url>/full-menu | grep -o '<article class="dish[^"]*">' | sort | uniq -c
+```
+
+## Sticky button
+
+The header button (900px and up) and the first item of the phone dock (below 900px) are one component
+(`primaryCta` in `layout.ts`). `cta.sticky: "order"` shows the order label, or a call button if there is no ordering.
+`cta.sticky: "kian"` follows the Kian flow: "Join the waitlist" or "Reserve a table" (dock: "Waitlist" or "Reserve"),
+linking to Kian and opening the embed where the page has it. It falls back to order while `KIAN_EMBED` is off.
+Jealous Fork uses `order`; its waitlist button is Kian's own floating one.
+
+## Loyalty slots
+
+Off by default. They render only with `loyalty.enabled: true`, a `kian.slug`, `sections.kian` and `KIAN_EMBED=on`:
+
+- home: a "Rewards" section with an empty `data-kian-rewards="<slug>"` mount
+- booking area: a hidden `data-kian-points="<slug>" data-kian-context="booking"` line
+- cart and checkout: the same with context `cart` and `checkout` (built in ordering only)
+
+No points, numbers or promises are written by the template. Kian supplies the data later; `embed.js` does not fill these
+mounts yet, so keep the flag off until it does (the Rewards heading would sit above an empty block).
 
 ## Limits (read before selling)
 

@@ -2,7 +2,7 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import path from "path";
 import { AREAS, ADDRESS_LINE, BIZ, HOURS_SENTENCE } from "./data";
-import { LEGAL_PAGES, isPreview, money, orderOn, orderUrl } from "./layout";
+import { LEGAL_PAGES, isPreview, locationPath, money, orderOn, orderUrl } from "./layout";
 import { SITE } from "./config";
 import { getSiteMenu, type MenuSection } from "./menu";
 import * as pages from "./pages";
@@ -12,7 +12,8 @@ const on = SITE.sections;
 const PAGES: Record<string, (m: MenuSection[]) => string> = {
   "/": pages.home,
   "/full-menu": pages.fullMenu,
-  ...Object.fromEntries(SITE.landing.map((c) => [c.path, (m: MenuSection[]) => pages.landing(c, m)])),
+  ...Object.fromEntries(SITE.categories.map((c) => [c.path, (m: MenuSection[]) => pages.category(c, m)])),
+  ...Object.fromEntries(SITE.locations.map((l) => [locationPath(l), () => pages.location(l)])),
   ...(on.about ? { "/about": () => pages.about() } : {}),
   ...(on.visit ? { "/visit": () => pages.visit() } : {}),
   ...(on.faq ? { "/faq": pages.faq } : {}),
@@ -73,7 +74,7 @@ ${facts.map((f) => `- ${f}`).join("\n")}
 
 ## Pages
 
-${SITE.seo.llmsPages.map(link).join("\n")}
+${[...SITE.seo.llmsPages, ...SITE.locations.map((l): [string, string] => [locationPath(l), `${l.area} location`])].map(link).join("\n")}
 
 ## Menu (live prices, USD before tax)
 ${menu.map((s) => `\n### ${s.name}\n${s.dishes.map((d) => `- ${d.name}: ${money(d.price)}`).join("\n")}`).join("\n")}

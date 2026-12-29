@@ -28,6 +28,13 @@ function load(): Site {
     for (const m of Array.from(node.matchAll(/\{pic:([^}]+)\}/g))) used.push(m[1]);
   };
   walk({ ...site, photos: undefined });
+  // Category pages must name a real place. There is no "in town" fallback.
+  const places = [site.locations[0].area, site.locations[0].address.city].map((p) => p.toLowerCase());
+  for (const c of site.categories) {
+    for (const [field, value] of [["title", c.title], ["h1", c.h1.replace(/<[^>]+>/g, "")]]) {
+      if (!places.some((p) => value.toLowerCase().includes(p))) throw new Error(`sites/${SITE_SLUG}/site.json: category ${c.path} ${field} must name ${places.join(" or ")}`);
+    }
+  }
   used.push(...site.gallery.photos);
   const missing = Array.from(new Set(used.filter((k) => !site.photos[k])));
   if (missing.length) throw new Error(`sites/${SITE_SLUG}/site.json: unknown photo keys ${missing.join(", ")}`);

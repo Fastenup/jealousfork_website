@@ -1,10 +1,10 @@
-import { AREAS, ADDRESS_LINE, BIZ, HOURS_SENTENCE, KIAN, hoursShort, type Area } from "./data";
+import { AREAS, ADDRESS_LINE, BIZ, HOURS_SENTENCE, KIAN, LOCATIONS, PRIMARY, addressLine, hoursSentence, hoursShort, type Area } from "./data";
 import { SITE, readSiteFile } from "./config";
-import { awardCard, awardOn, btn, esc, faqHtml, heroPicture, hoursTable, img, kianOn, media, menuLd, money, orderBtn, render, reviewsOn, status, type Faq, type Page } from "./layout";
+import { awardCard, awardOn, btn, esc, faqHtml, heroPicture, hoursTable, img, kianOn, locationPath, loyaltyOn, media, menuLd, money, orderBtn, primaryCta, render, reviewsOn, status, type Faq, type Page } from "./layout";
 import { fill, type Resolver } from "./template";
 import type { MenuSection, PublicDish } from "./menu";
 import { PHOTOS, type PhotoKey } from "./photos";
-import type { DishSet, Site } from "./schema";
+import type { DishSet, Location, Site } from "./schema";
 
 const on = SITE.sections;
 
@@ -77,12 +77,20 @@ const strip = (lead: PhotoKey, list: PublicDish[], extra: PhotoKey[] = []) => {
 };
 const stripPreload = (key: PhotoKey) => [{ key, sizes: "(min-width:900px) 32vw, 74vw" }];
 
+/* ---------- loyalty (off until loyalty.enabled and Kian supplies data) ---------- */
+// Empty mounts only. No points, numbers or promises are written here.
+const pointsSlot = (context: string) => (loyaltyOn() && KIAN ? `<p data-kian-points="${KIAN.slug}" data-kian-context="${context}" hidden></p>` : "");
+const rewards = () =>
+  loyaltyOn() && KIAN
+    ? `<section class="sec oat" id="rewards"><div class="wrap"><div class="shead"><div><p class="eyebrow">Loyalty</p><h2>Rewards</h2></div></div><div data-kian-rewards="${KIAN.slug}"></div></div></section>\n`
+    : "";
+
 /* ---------- Kian embed ---------- */
 const kianSlot = () => {
   if (!kianOn() || !KIAN) return `<div data-kian-slot="booking-phone" hidden></div>`;
   const label = KIAN.flow === "waitlist" ? "Join the waitlist" : "Reserve a table";
   const second = SITE.kian?.secondaryLabel;
-  return `<div data-kian-slot="booking-phone" class="actions" style="margin-top:14px;align-items:center">${btn(KIAN.action, label, "", ' rel="noopener"')}${second ? `<a href="${KIAN.page}" rel="noopener" style="padding:12px 6px;font-weight:600">${second}</a>` : ""}<script src="https://app.kian.kaiviu.com/embed.js" data-slug="${KIAN.slug}" data-flow="${KIAN.flow}" data-font="inherit" data-mode="float" data-accent="${SITE.theme.colors.ink}" async></script></div>`;
+  return `<div data-kian-slot="booking-phone" class="actions" style="margin-top:14px;align-items:center">${btn(KIAN.action, label, "", ' rel="noopener"')}${second ? `<a href="${KIAN.page}" rel="noopener" style="padding:12px 6px;font-weight:600">${second}</a>` : ""}<script src="https://app.kian.kaiviu.com/embed.js" data-slug="${KIAN.slug}" data-flow="${KIAN.flow}" data-font="inherit" data-mode="float" data-accent="${SITE.theme.colors.ink}" async></script>${pointsSlot("booking")}</div>`;
 };
 
 const visitBlock = (h: "h1" | "h2" = "h2", title = SITE.visit.heading) => on.visit ? `<section class="sec white" id="visit"><div class="wrap split">
@@ -150,15 +158,22 @@ export function home(menu: MenuSection[]): string {
     title: h.title,
     description: t(h.description),
     preload: on.hero ? [{ key: h.heroTall, sizes: "100vw", media: "(max-width:899px)" }, { key: h.heroWide, sizes: "100vw", media: "(min-width:900px)" }] : [],
-    body: `${blocks.filter(Boolean).join("\n")}\n${reviews()}${visitBlock()}`,
+    body: `${blocks.filter(Boolean).join("\n")}\n${reviews()}${rewards()}${visitBlock()}`,
   });
 }
 
 /* ---------- full menu ---------- */
 export function fullMenu(menu: MenuSection[]): string {
   const id = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const dish = (d: PublicDish) =>
-    `<article class="dish${d.photo ? " pic" : ""}">${d.photo ? `<img src="${SITE.photoBase}/${d.photo}-${PHOTOS[d.photo].widths[0]}.webp" width="240" height="${Math.round((240 * PHOTOS[d.photo].h) / PHOTOS[d.photo].w)}" alt="${esc(d.name)}" loading="lazy" decoding="async">` : ""}<h3>${esc(d.name)}</h3><span class="price">${money(d.price)}</span>${d.description ? `<p>${esc(d.description)}</p>` : ""}</article>`;
+  const photo = (d: PublicDish) => {
+    const p = d.image ? null : d.photo ? PHOTOS[d.photo] : null;
+    const src = d.image ?? (p ? `${SITE.photoBase}/${d.photo}-${p.widths[0]}.webp` : null);
+    return src ? `<img src="${esc(src)}" width="240" height="${p ? Math.round((240 * p.h) / p.w) : 240}" alt="${esc(d.name)}" loading="lazy" decoding="async">` : "";
+  };
+  const dish = (d: PublicDish) => {
+    const pic = photo(d);
+    return `<article class="dish${pic ? " pic" : ""}">${pic}<h3>${esc(d.name)}</h3><span class="price">${money(d.price)}</span>${d.description ? `<p>${esc(d.description)}</p>` : ""}</article>`;
+  };
   const f = SITE.fullMenu;
   const t = copy(menu);
   return render({
@@ -173,12 +188,14 @@ export function fullMenu(menu: MenuSection[]): string {
   });
 }
 
-/* ---------- keyword pages ---------- */
-export function landing(c: Site["landing"][number], menu: MenuSection[]): string {
+/* ---------- food category pages ---------- */
+export function category(c: Site["categories"][number], menu: MenuSection[]): string {
   const t = copy(menu);
   const faqs = t.faqs(c.faqs);
+  const listed = c.tables.map(([name, set]) => ({ name, dishes: dishes(menu, set) })).filter((s) => s.dishes.length);
   return render({
     path: c.path, crumb: c.crumb, title: c.title, description: t(c.description), faqs: on.faq ? faqs : [],
+    extraLd: listed.length ? [menuLd(listed, c.path, `${c.crumb} at ${BIZ.name}, ${PRIMARY.area}`)] : [],
     preload: stripPreload(c.photo),
     body: `${phead({ crumb: c.crumb, h1: c.h1, lead: t(c.lead) })}
 ${strip(c.photo, pick(menu, c.featured), c.stripExtra)}
@@ -187,6 +204,24 @@ ${facts()}
 <section class="sec dark"><div class="wrap split flip"><div class="rv">${media(c.story.photo, "(min-width:960px) 46vw, 100vw")}</div><div><h2>${c.story.h2}</h2><p class="lead" style="margin-top:24px">${t(c.story.text)}</p><div class="actions">${orderBtn("light")}${btn("/visit", "Hours and location", "glass")}</div></div></div></section>
 ${qaSection(c.faqTitle, faqs, c.path)}
 ${visitBlock()}`,
+  });
+}
+
+/* ---------- location pages, one per store ---------- */
+export function location(l: Location): string {
+  const place = `${l.area}, ${l.address.city}`;
+  const cta = primaryCta(l);
+  const others = LOCATIONS.filter((o) => o !== l);
+  const orderHere = l.orderUrl ? btn(l.orderUrl, SITE.order.label, "", ' rel="noopener"') : orderBtn();
+  return render({
+    path: locationPath(l), crumb: l.area, location: l,
+    title: `${BIZ.name} ${place}: Address, Hours and Order`,
+    description: `${BIZ.name} at ${addressLine(l)}. ${hoursSentence(l.hours)}. Phone ${l.phoneDisplay}.`,
+    body: `<section class="wrap phead">${crumbs(l.area)}${status(l.hours)}<h1>${esc(BIZ.name)} in <em>${esc(place)}</em></h1><div class="meta"><p class="lead">${addressLine(l)}. ${hoursShort(", ", l.hours)}.</p><div class="actions">${btn(cta.href, cta.label, "", cta.attrs)}${cta.short === "Order" ? "" : orderHere}${btn("/full-menu", "See the menu", "oat")}</div></div></section>
+<section class="sec white"><div class="wrap split"><div class="rv">${media(l.photo, "(min-width:960px) 46vw, 100vw")}</div>
+<div><p class="eyebrow">Visit</p><h2 class="addr">${esc(l.area)}</h2><p class="lead" style="margin-top:22px">${addressLine(l)}${l.address.note ? `, ${l.address.note}` : ""}.</p>${hoursTable(l.hours)}
+<div class="actions">${btn(l.maps, "Get directions", "", ' rel="noopener"')}${btn(`tel:${l.phone}`, `Call ${l.phoneDisplay}`, "oat")}</div></div></div></section>
+<section class="sec"><div class="wrap">${others.length ? `<h2>Other <em>locations</em></h2><nav class="links" aria-label="Other locations">${others.map((o) => `<a href="${locationPath(o)}">${o.area}, ${o.address.city}</a>`).join("")}</nav>` : ""}${moreLinks("")}</div></section>`,
   });
 }
 

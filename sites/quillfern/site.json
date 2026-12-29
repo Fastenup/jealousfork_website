@@ -6,64 +6,7 @@
   "updated": "2026-12-29",
   "name": "Quillfern Noodle House",
   "origin": "https://quillfern.example.com",
-  "phone": "+1-813-555-0142",
-  "phoneDisplay": "(813) 555-0142",
-  "address": {
-    "street": "100 Fictional Way",
-    "city": "Tampa",
-    "region": "FL",
-    "zip": "33602"
-  },
-  "geo": {
-    "lat": 27.9506,
-    "lng": -82.4572
-  },
   "timezone": "America/New_York",
-  "hours": [
-    {
-      "dayOfWeek": "Monday",
-      "opens": "11:00",
-      "closes": "21:00",
-      "isClosed": false
-    },
-    {
-      "dayOfWeek": "Tuesday",
-      "opens": null,
-      "closes": null,
-      "isClosed": true
-    },
-    {
-      "dayOfWeek": "Wednesday",
-      "opens": "11:00",
-      "closes": "21:00",
-      "isClosed": false
-    },
-    {
-      "dayOfWeek": "Thursday",
-      "opens": "11:00",
-      "closes": "21:00",
-      "isClosed": false
-    },
-    {
-      "dayOfWeek": "Friday",
-      "opens": "11:00",
-      "closes": "22:00",
-      "isClosed": false
-    },
-    {
-      "dayOfWeek": "Saturday",
-      "opens": "11:00",
-      "closes": "22:00",
-      "isClosed": false
-    },
-    {
-      "dayOfWeek": "Sunday",
-      "opens": "12:00",
-      "closes": "20:00",
-      "isClosed": false
-    }
-  ],
-  "maps": "https://www.openstreetmap.org/#map=14/27.9506/-82.4572",
   "order": {
     "builtin": false,
     "url": "https://example.com/order",
@@ -602,155 +545,6 @@
     "lead": "Demo prices from a static menu file, in US dollars before tax.",
     "schemaName": "Quillfern Noodle House menu"
   },
-  "landing": [
-    {
-      "path": "/pho-tampa",
-      "crumb": "Pho",
-      "title": "Pho Near You in Tampa | Quillfern Noodle House",
-      "description": "Looking for pho near you in Tampa? Chicken, brisket and mushroom pho with prices and hours. A template demo.",
-      "h1": "Pho in Tampa, <em>three broths</em>",
-      "photo": "pho",
-      "lead": "Quillfern serves pho at {address}.[[ Bowls run {range:pho}.]]",
-      "featured": [
-        "brisket pho",
-        "mushroom garden pho",
-        "lemongrass chicken pho"
-      ],
-      "tables": [
-        [
-          "Pho",
-          "pho"
-        ],
-        [
-          "Small plates",
-          "plates"
-        ],
-        [
-          "Drinks",
-          "drinks"
-        ]
-      ],
-      "story": {
-        "h2": "Broth <em>first</em>",
-        "text": "Every bowl comes with a plate of herbs, lime and chili.",
-        "photo": "broth"
-      },
-      "faqTitle": "Pho questions",
-      "faqs": [
-        {
-          "q": "How much is a bowl of pho?",
-          "a": [
-            "Pho runs {range:pho} before tax.",
-            "See the menu."
-          ]
-        },
-        {
-          "q": "Is there a vegetarian pho?",
-          "a": [
-            "Yes, the Mushroom Garden Pho, {price:mushroom garden pho}.",
-            "See the menu."
-          ]
-        },
-        {
-          "q": "When is Quillfern open?",
-          "a": "{hours}."
-        },
-        {
-          "q": "Where is Quillfern?",
-          "a": "{address}. This is a fictional address for a template demo."
-        }
-      ]
-    },
-    {
-      "path": "/banh-mi-tampa",
-      "crumb": "Banh mi",
-      "title": "Banh Mi Near You in Tampa | Quillfern Noodle House",
-      "description": "Banh mi near you in Tampa: five spice pork or crispy tofu, with prices and hours. A template demo.",
-      "h1": "Banh mi, <em>pork or tofu</em>",
-      "photo": "banhmi",
-      "lead": "Two banh mi at {address}.[[ {list:banhmi}.]]",
-      "featured": [
-        "crispy tofu banh mi",
-        "pork belly bao",
-        "shrimp summer rolls"
-      ],
-      "tables": [
-        [
-          "Banh mi",
-          "banhmi"
-        ],
-        [
-          "Small plates",
-          "plates"
-        ]
-      ],
-      "story": {
-        "h2": "Pickles <em>made here</em>",
-        "text": "Daikon and carrot, cucumber and cilantro on every sandwich.",
-        "photo": "herbs"
-      },
-      "faqTitle": "Banh mi questions",
-      "faqs": [
-        {
-          "q": "What is on the pork banh mi?",
-          "a": [
-            "{desc:banhmi}.",
-            "See the menu."
-          ]
-        },
-        {
-          "q": "Can I order online?",
-          "a": "The order button goes to the address set in the site config. This demo takes no real orders."
-        },
-        {
-          "q": "When is Quillfern open?",
-          "a": "{hours}."
-        },
-        {
-          "q": "Where is Quillfern?",
-          "a": "{address}. This is a fictional address for a template demo."
-        }
-      ]
-    },
-    {
-      "path": "/vegetarian-tampa",
-      "crumb": "Vegetarian",
-      "title": "Vegetarian Noodles Near You in Tampa | Quillfern",
-      "description": "Vegetarian pho, tofu banh mi and eggplant rice bowls in Tampa, with prices. A template demo.",
-      "h1": "Vegetarian, <em>not an afterthought</em>",
-      "photo": "greenpho",
-      "lead": "Vegetable broth, tofu and eggplant at {address}.[[ Dishes run {range:veg}.]]",
-      "featured": [
-        "crispy tofu banh mi",
-        "mushroom garden pho"
-      ],
-      "tables": [
-        [
-          "Vegetarian dishes",
-          "veg"
-        ]
-      ],
-      "story": {
-        "h2": "Greens <em>by the plate</em>",
-        "text": "Tell us about any allergy before you order.",
-        "photo": "rolls"
-      },
-      "faqTitle": "Vegetarian questions",
-      "faqs": [
-        {
-          "q": "What is vegetarian on the menu?",
-          "a": [
-            "{list:veg}.",
-            "See the menu."
-          ]
-        },
-        {
-          "q": "When is Quillfern open?",
-          "a": "{hours}."
-        }
-      ]
-    }
-  ],
   "about": {
     "crumb": "Our story",
     "title": "Our Story | Quillfern Noodle House",
@@ -844,5 +638,286 @@
   "notFound": {
     "h1": "That page is not <em>on the menu</em>",
     "lead": "Try the menu."
-  }
+  },
+  "locations": [
+    {
+      "slug": "downtown",
+      "area": "Downtown",
+      "address": {
+        "street": "100 Fictional Way",
+        "city": "Tampa",
+        "region": "FL",
+        "zip": "33602"
+      },
+      "geo": {
+        "lat": 27.9506,
+        "lng": -82.4572
+      },
+      "phone": "+1-813-555-0142",
+      "phoneDisplay": "(813) 555-0142",
+      "hours": [
+        {
+          "dayOfWeek": "Monday",
+          "opens": "11:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Tuesday",
+          "opens": null,
+          "closes": null,
+          "isClosed": true
+        },
+        {
+          "dayOfWeek": "Wednesday",
+          "opens": "11:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Thursday",
+          "opens": "11:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Friday",
+          "opens": "11:00",
+          "closes": "22:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Saturday",
+          "opens": "11:00",
+          "closes": "22:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Sunday",
+          "opens": "12:00",
+          "closes": "20:00",
+          "isClosed": false
+        }
+      ],
+      "maps": "https://www.openstreetmap.org/#map=14/27.9506/-82.4572",
+      "photo": "counter"
+    },
+    {
+      "slug": "seminole-heights",
+      "area": "Seminole Heights",
+      "address": {
+        "street": "200 Fictional Way",
+        "city": "Tampa",
+        "region": "FL",
+        "zip": "33603"
+      },
+      "geo": {
+        "lat": 27.9947,
+        "lng": -82.4597
+      },
+      "phone": "+1-813-555-0187",
+      "phoneDisplay": "(813) 555-0187",
+      "hours": [
+        {
+          "dayOfWeek": "Monday",
+          "opens": "12:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Tuesday",
+          "opens": null,
+          "closes": null,
+          "isClosed": true
+        },
+        {
+          "dayOfWeek": "Wednesday",
+          "opens": "12:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Thursday",
+          "opens": "12:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Friday",
+          "opens": "12:00",
+          "closes": "22:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Saturday",
+          "opens": "12:00",
+          "closes": "22:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Sunday",
+          "opens": "12:00",
+          "closes": "20:00",
+          "isClosed": false
+        }
+      ],
+      "maps": "https://www.openstreetmap.org/#map=14/27.9947/-82.4597",
+      "photo": "room"
+    }
+  ],
+  "cta": {
+    "sticky": "kian"
+  },
+  "loyalty": {
+    "enabled": false
+  },
+  "categories": [
+    {
+      "path": "/pho-tampa",
+      "crumb": "Pho",
+      "title": "Pho Near You in Tampa | Quillfern Noodle House",
+      "description": "Looking for pho near you in Tampa? Chicken, brisket and mushroom pho with prices and hours. A template demo.",
+      "h1": "Pho in Tampa, <em>three broths</em>",
+      "photo": "pho",
+      "lead": "Quillfern serves pho at {address}.[[ Bowls run {range:pho}.]]",
+      "featured": [
+        "brisket pho",
+        "mushroom garden pho",
+        "lemongrass chicken pho"
+      ],
+      "tables": [
+        [
+          "Pho",
+          "pho"
+        ],
+        [
+          "Small plates",
+          "plates"
+        ],
+        [
+          "Drinks",
+          "drinks"
+        ]
+      ],
+      "story": {
+        "h2": "Broth <em>first</em>",
+        "text": "Every bowl comes with a plate of herbs, lime and chili.",
+        "photo": "broth"
+      },
+      "faqTitle": "Pho questions",
+      "faqs": [
+        {
+          "q": "How much is a bowl of pho?",
+          "a": [
+            "Pho runs {range:pho} before tax.",
+            "See the menu."
+          ]
+        },
+        {
+          "q": "Is there a vegetarian pho?",
+          "a": [
+            "Yes, the Mushroom Garden Pho, {price:mushroom garden pho}.",
+            "See the menu."
+          ]
+        },
+        {
+          "q": "When is Quillfern open?",
+          "a": "{hours}."
+        },
+        {
+          "q": "Where is Quillfern?",
+          "a": "{address}. This is a fictional address for a template demo."
+        }
+      ]
+    },
+    {
+      "path": "/banh-mi-tampa",
+      "crumb": "Banh mi",
+      "title": "Banh Mi Near You in Tampa | Quillfern Noodle House",
+      "description": "Banh mi near you in Tampa: five spice pork or crispy tofu, with prices and hours. A template demo.",
+      "h1": "Banh mi in Tampa, <em>pork or tofu</em>",
+      "photo": "banhmi",
+      "lead": "Two banh mi at {address}.[[ {list:banhmi}.]]",
+      "featured": [
+        "crispy tofu banh mi",
+        "pork belly bao",
+        "shrimp summer rolls"
+      ],
+      "tables": [
+        [
+          "Banh mi",
+          "banhmi"
+        ],
+        [
+          "Small plates",
+          "plates"
+        ]
+      ],
+      "story": {
+        "h2": "Pickles <em>made here</em>",
+        "text": "Daikon and carrot, cucumber and cilantro on every sandwich.",
+        "photo": "herbs"
+      },
+      "faqTitle": "Banh mi questions",
+      "faqs": [
+        {
+          "q": "What is on the pork banh mi?",
+          "a": [
+            "{desc:banhmi}.",
+            "See the menu."
+          ]
+        },
+        {
+          "q": "Can I order online?",
+          "a": "The order button goes to the address set in the site config. This demo takes no real orders."
+        },
+        {
+          "q": "When is Quillfern open?",
+          "a": "{hours}."
+        },
+        {
+          "q": "Where is Quillfern?",
+          "a": "{address}. This is a fictional address for a template demo."
+        }
+      ]
+    },
+    {
+      "path": "/vegetarian-tampa",
+      "crumb": "Vegetarian",
+      "title": "Vegetarian Noodles Near You in Tampa | Quillfern",
+      "description": "Vegetarian pho, tofu banh mi and eggplant rice bowls in Tampa, with prices. A template demo.",
+      "h1": "Vegetarian in Tampa, <em>not an afterthought</em>",
+      "photo": "greenpho",
+      "lead": "Vegetable broth, tofu and eggplant at {address}.[[ Dishes run {range:veg}.]]",
+      "featured": [
+        "crispy tofu banh mi",
+        "mushroom garden pho"
+      ],
+      "tables": [
+        [
+          "Vegetarian dishes",
+          "veg"
+        ]
+      ],
+      "story": {
+        "h2": "Greens <em>by the plate</em>",
+        "text": "Tell us about any allergy before you order.",
+        "photo": "rolls"
+      },
+      "faqTitle": "Vegetarian questions",
+      "faqs": [
+        {
+          "q": "What is vegetarian on the menu?",
+          "a": [
+            "{list:veg}.",
+            "See the menu."
+          ]
+        },
+        {
+          "q": "When is Quillfern open?",
+          "a": "{hours}."
+        }
+      ]
+    }
+  ]
 }

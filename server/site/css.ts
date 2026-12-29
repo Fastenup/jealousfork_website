@@ -84,7 +84,8 @@ details.mm[open] summary b::after{transform:translateY(-3.3px) rotate(-45deg)}
 .sheet{position:fixed;inset:0;z-index:61;background:var(--ink);color:var(--cream);padding:104px var(--pad) 120px;display:flex;flex-direction:column;overflow:auto}
 .sheet a{font:640 clamp(2.4rem,11vw,4rem)/1.08 var(--display);text-decoration:none;padding:3px 0}
 .sheet p{margin-top:auto;padding-top:32px;color:var(--dmute);font-size:.95rem}
-@media(min-width:1040px){nav.main{display:flex}.top .btn{display:inline-flex}details.mm{display:none}}
+@media(min-width:900px){.top .btn{display:inline-flex}}
+@media(min-width:1040px){nav.main{display:flex}details.mm{display:none}}
 
 /* home hero */
 .hero{position:relative;min-height:max(640px,100svh);color:var(--white);background:var(--ink);overflow:hidden;isolation:isolate}

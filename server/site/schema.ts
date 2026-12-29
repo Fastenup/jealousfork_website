@@ -9,6 +9,23 @@ const faq = z.object({ q: z.string(), a: text });
 const day = z.object({ dayOfWeek: z.string(), opens: z.string().nullable(), closes: z.string().nullable(), isClosed: z.boolean() });
 const dishSet: z.ZodType<DishSet> = z.lazy(() => z.union([z.object({ section: z.string() }).strict(), z.object({ names: z.array(z.string()) }).strict(), z.array(dishSet)]));
 export type DishSet = { section: string } | { names: string[] } | DishSet[];
+const address = z.object({ street: z.string(), city: z.string().min(1), region: z.string(), zip: z.string(), note: z.string().optional() });
+/** One store. The first location is the primary one (header, footer, area and category pages). */
+const location = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  /** Neighbourhood or district used in the page title and H1. */
+  area: z.string().min(1),
+  address,
+  geo: z.object({ lat: z.number(), lng: z.number() }),
+  phone: z.string(),
+  phoneDisplay: z.string(),
+  hours: z.array(day).length(7),
+  maps: z.string().url(),
+  /** Order page for this store, when it differs from order.url. */
+  orderUrl: z.string().optional(),
+  photo: z.string(),
+});
+export type Location = z.infer<typeof location>;
 const chapter = z.object({ eyebrow: z.string(), h2: z.string(), text: z.string(), photo: z.string(), tone: z.string().optional(), flip: z.boolean().optional(), wide: z.boolean().optional(), actions: z.boolean().optional() });
 
 export const siteSchema = z.object({
@@ -19,13 +36,12 @@ export const siteSchema = z.object({
   name: z.string(),
   origin: z.string().url(),
   legalName: z.string().optional(),
-  phone: z.string(),
-  phoneDisplay: z.string(),
-  address: z.object({ street: z.string(), city: z.string(), region: z.string(), zip: z.string(), note: z.string().optional() }),
-  geo: z.object({ lat: z.number(), lng: z.number() }),
   timezone: z.string(),
-  hours: z.array(day).length(7),
-  maps: z.string().url(),
+  locations: z.array(location).nonempty(),
+  /** What the sticky button does. "kian" follows the Kian flow (waitlist or reserve) and falls back to order. */
+  cta: z.object({ sticky: z.enum(["order", "kian"]) }).default({ sticky: "order" }),
+  /** Rewards section and points lines. Off until Kian supplies data. Needs kian.slug. */
+  loyalty: z.object({ enabled: z.boolean() }).default({ enabled: false }),
   social: z.array(link).default([]),
   sameAs: z.array(z.string()).default([]),
   reservations: z.object({ url: z.string().url(), ctaLabel: z.string(), linkLabel: z.string() }).optional(),
@@ -93,7 +109,8 @@ export const siteSchema = z.object({
   }),
   visit: z.object({ title: z.string(), description: z.string(), heading: z.string(), lead: z.string(), photo: z.string(), faqTitle: z.string(), faqs: z.array(faq) }),
   fullMenu: z.object({ title: z.string(), description: z.string(), h1: z.string(), lead: z.string(), schemaName: z.string() }),
-  landing: z.array(z.object({
+  /** Food category pages, one URL each, with the city or area in title and H1. */
+  categories: z.array(z.object({
     path: z.string().regex(/^\/[a-z0-9-]+$/), crumb: z.string(), title: z.string(), description: z.string(), h1: z.string(), lead: z.string(),
     photo: z.string(), stripExtra: z.array(z.string()).optional(), featured: z.array(z.string()),
     tables: z.array(link), story: z.object({ h2: z.string(), text: z.string(), photo: z.string() }), faqTitle: z.string(), faqs: z.array(faq),
