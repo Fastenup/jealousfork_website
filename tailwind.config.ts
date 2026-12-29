@@ -16,8 +16,8 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        serif: ["Fraunces", "Georgia", "serif"],
-        playfair: ["Fraunces", "Georgia", "serif"],
+        serif: ["JF Display", "system-ui", "sans-serif"],
+        playfair: ["JF Display", "system-ui", "sans-serif"],
         sans: ["Inter", "system-ui", "sans-serif"],
       },
       colors: {

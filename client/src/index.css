@@ -3,29 +3,29 @@
 @tailwind utilities;
 
 :root {
-  --background: #f5f0e7;
-  --foreground: #11100e;
-  --muted: #e9e1d2;
-  --muted-foreground: #5c564c;
+  --background: #f7f3ec;
+  --foreground: #0f0e0c;
+  --muted: #ebe3d5;
+  --muted-foreground: #5f584d;
   --popover: #ffffff;
   --popover-foreground: #11100e;
   --card: #ffffff;
   --card-foreground: #11100e;
   --border: #d8cdb9;
   --input: #d8cdb9;
-  --primary: #11100e;
+  --primary: #0f0e0c;
   --primary-foreground: #ffffff;
-  --secondary: #e9e1d2;
+  --secondary: #ebe3d5;
   --secondary-foreground: #11100e;
-  --accent: #e9e1d2;
+  --accent: #ebe3d5;
   --accent-foreground: #11100e;
   --destructive: #a32e1f;
   --destructive-foreground: #ffffff;
   --ring: #11100e;
-  --radius: 0.125rem;
+  --radius: 0.875rem;
 }
 
-@font-face { font-family: Fraunces; src: url(/fonts/fraunces-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "JF Display"; src: url(/fonts/bricolage-display-latin.woff2) format("woff2"); font-weight: 500 700; font-display: swap; }
 @font-face { font-family: Inter; src: url(/fonts/inter-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: Inter; src: url(/fonts/inter-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
 
@@ -43,3 +43,7 @@
   }
 }
 
+/* v2: display headings use the condensed grotesk, sentence case */
+@layer base {
+  h1, h2, .font-serif { font-family: "JF Display", system-ui, sans-serif; font-weight: 640; letter-spacing: -0.01em; }
+}

@@ -44,7 +44,7 @@ function sitemap(): string {
     "/full-menu": ["blueberry-1080.webp", "steak-720.webp"],
     "/pancakes": ["blueberry-1080.webp", "oreo-1080.webp"],
     "/brunch": ["burrata-720.webp"],
-    "/burgers": ["burger-1080.webp"],
+    "/burgers": ["bar-1080.webp"],
   };
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">

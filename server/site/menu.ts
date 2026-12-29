@@ -42,7 +42,6 @@ const PHOTO_BY_DISH: Record<string, PhotoKey> = {
   "chicken thigh high pancake": "chicken",
   "pan perdu (french toast)": "frenchtoast",
   "steak sandwich": "steak",
-  "the classic burger": "burger",
   "the breakfast sandwich": "breakfastsandwich",
   "bacon spindle": "bacon",
   "smoked burrata": "burrata",

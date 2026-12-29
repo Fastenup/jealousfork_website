@@ -33,6 +33,13 @@ export const ADDRESS_LINE = `${BIZ.street}, ${BIZ.city}, ${BIZ.region} ${BIZ.zip
 export const HOURS: DayHours[] = DEFAULT_HOURS.regular;
 export const HOURS_SENTENCE = "Tuesday to Thursday 9 AM to 2 PM, Friday to Sunday 9 AM to 3 PM, closed Monday";
 
+// Shown as printed on the Travel + Leisure 2023 laurel in the brand library (Henrik approved, 2026-12-28).
+export const AWARD = { by: "Travel + Leisure", year: "2023", line: "5th Best Pancake Restaurant in America" } as const;
+
+export function todayName(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "long" }).format(now);
+}
+
 export function openStatus(now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
