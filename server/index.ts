@@ -4,7 +4,10 @@ import { setupVite, serveStatic, log } from "./vite";
 import { initializeScheduledSync } from "./squareScheduler";
 import { initializeHoursSync } from "./hoursScheduler";
 import path from "path";
-import fs from "fs";
+import compression from "compression";
+import { registerSite } from "./site/router";
+import { isPreview } from "./site/layout";
+import { getSiteMenu } from "./site/menu";
 import dotenv from "dotenv";
 
 // Load environment variables from .env.local and .env files
@@ -31,15 +34,6 @@ app.use((req, res, next) => {
     return res.redirect(301, `/${query}`);
   }
 
-  if (req.path === '/menu.html' || req.path === '/menu.html/') {
-    return res.redirect(301, '/full-menu');
-  }
-
-  // Jealous Burger (Fri-Sat evening concept) was retired Oct 2026.
-  if (/^\/(burgers|best-affordable-burgers-miami)\/?$/.test(req.path)) {
-    return res.redirect(301, '/full-menu');
-  }
-
   // Legacy Weebly-era URLs (old site): consolidate to the homepage instead of
   // serving soft-404s that keep dead pages indexed.
   if (req.path === '/store' || req.path.startsWith('/store/')) {
@@ -52,6 +46,7 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(compression());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
@@ -85,7 +80,17 @@ app.use((req, res, next) => {
   next();
 });
 
+// Preview hosts share production credentials: no writes of any kind except the
+// order endpoint, which is closed by ONLINE_ORDERING_DISABLED.
+if (isPreview()) {
+  app.use('/api', (req, res, next) => {
+    if (req.method === 'GET' || req.method === 'HEAD' || req.path === '/orders') return next();
+    res.status(403).json({ error: 'Disabled on the preview site' });
+  });
+}
+
 (async () => {
+  registerSite(app);
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
@@ -94,28 +99,6 @@ app.use((req, res, next) => {
 
     res.status(status).json({ message });
     throw err;
-  });
-
-  // Ensure sitemap/robots are always directly accessible
-  app.get(['/sitemap.xml', '/robots.txt'], async (req, res, next) => {
-    try {
-      const file = req.path.replace('/', '');
-      const candidates = [
-        path.resolve(process.cwd(), 'public', file),
-        path.resolve(process.cwd(), 'client', 'public', file),
-        path.resolve(process.cwd(), 'dist', 'public', file),
-        path.resolve(process.cwd(), 'dist', 'client', 'public', file),
-        path.resolve(import.meta.dirname, '..', 'public', file),
-        path.resolve(import.meta.dirname, '..', 'client', 'public', file),
-        path.resolve(import.meta.dirname, '..', 'dist', 'public', file),
-        path.resolve(import.meta.dirname, '..', 'dist', 'client', 'public', file),
-      ];
-      const hit = candidates.find(p => fs.existsSync(p));
-      if (!hit) return res.status(404).send('Not found');
-      res.sendFile(hit);
-    } catch (error) {
-      next(error);
-    }
   });
 
   // Add static file serving for both development and production
@@ -143,6 +126,8 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    void getSiteMenu(); // warm the server-rendered menu
+    if (isPreview()) return;
     // Initialize Square API scheduled sync (9am and 12pm only)
     initializeScheduledSync();
     // Initialize Google Business Profile hours sync (6am daily)

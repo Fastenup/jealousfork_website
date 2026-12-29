@@ -1,5 +1,10 @@
 import type { Config } from "tailwindcss";
 
+const beige = {
+  50: "#f5f0e7", 100: "#efe8da", 200: "#e3dac8", 300: "#cfc3ad", 400: "#8a8173",
+  500: "#6b6458", 600: "#5c564c", 700: "#38342e", 800: "#22201c", 900: "#11100e",
+};
+
 export default {
   darkMode: ["class"],
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}"],
@@ -10,7 +15,19 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      fontFamily: {
+        serif: ["Fraunces", "Georgia", "serif"],
+        playfair: ["Fraunces", "Georgia", "serif"],
+        sans: ["Inter", "system-ui", "sans-serif"],
+      },
       colors: {
+        // Black, white and beige: the old accent hues resolve to the neutral ramp.
+        gray: beige,
+        amber: beige,
+        orange: beige,
+        yellow: beige,
+        blue: beige,
+        "warm-amber": "#11100e",
         background: "var(--background)",
         foreground: "var(--foreground)",
         card: {

@@ -1,0 +1,142 @@
+import { AREAS, ADDRESS_LINE, BIZ, HOURS, openStatus } from "./data";
+import { CSS } from "./css";
+import { PHOTOS, type PhotoKey } from "./photos";
+import { formatDayHours } from "../../shared/defaultHours";
+import type { MenuSection } from "./menu";
+
+export const esc = (s: unknown) =>
+  String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const money = (n: number) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
+export const isPreview = () => process.env.PREVIEW_SITE === "true";
+
+export function img(key: PhotoKey, sizes: string, opts: { eager?: boolean; alt?: string; cls?: string } = {}): string {
+  const p = PHOTOS[key];
+  const srcset = p.widths.map((w) => `/img/jf/${key}-${w}.webp ${w}w`).join(", ");
+  return `<img src="/img/jf/${key}-${p.widths[Math.min(1, p.widths.length - 1)]}.webp" srcset="${srcset}" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${esc(opts.alt ?? p.alt)}"${opts.eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
+}
+
+export interface Faq { q: string; a: string }
+export const faqHtml = (faqs: Faq[]) => faqs.map((f) => `<div class="qa"><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`).join("");
+
+export const hoursTable = () =>
+  `<table class="hours"><caption>Opening hours</caption><thead><tr><th scope="col">Day</th><th scope="col">Hours</th></tr></thead><tbody>${HOURS.map((d) => `<tr><th scope="row">${d.dayOfWeek}</th><td>${formatDayHours(d)}</td></tr>`).join("")}</tbody></table>`;
+
+/* ---------- structured data ---------- */
+
+export function restaurantLd() {
+  return {
+    "@type": "Restaurant",
+    "@id": `${BIZ.origin}/#restaurant`,
+    name: BIZ.name,
+    description: "Pancake, brunch and lunch restaurant in the Kendall area of Miami.",
+    url: `${BIZ.origin}/`,
+    telephone: BIZ.phone,
+    image: [`${BIZ.origin}/img/jf/og.jpg`, `${BIZ.origin}/img/jf/room-1080.webp`],
+    logo: `${BIZ.origin}/img/jf/logo-ink.webp`,
+    address: { "@type": "PostalAddress", streetAddress: BIZ.street, addressLocality: BIZ.city, addressRegion: BIZ.region, postalCode: BIZ.zip, addressCountry: "US" },
+    geo: { "@type": "GeoCoordinates", latitude: BIZ.lat, longitude: BIZ.lng },
+    openingHoursSpecification: HOURS.filter((d) => !d.isClosed).map((d) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: d.dayOfWeek, opens: d.opens, closes: d.closes })),
+    servesCuisine: ["American", "Breakfast", "Brunch", "Pancakes", "Sandwiches", "Burgers"],
+    priceRange: BIZ.priceRange,
+    acceptsReservations: BIZ.resy,
+    hasMenu: `${BIZ.origin}/full-menu`,
+    sameAs: BIZ.sameAs,
+  };
+}
+
+export const menuLd = (sections: MenuSection[]) => ({
+  "@type": "Menu",
+  "@id": `${BIZ.origin}/full-menu#menu`,
+  name: "Jealous Fork menu",
+  url: `${BIZ.origin}/full-menu`,
+  hasMenuSection: sections.map((s) => ({
+    "@type": "MenuSection",
+    name: s.name,
+    hasMenuItem: s.dishes.map((d) => ({
+      "@type": "MenuItem",
+      name: d.name,
+      ...(d.description ? { description: d.description } : {}),
+      offers: { "@type": "Offer", price: d.price.toFixed(2), priceCurrency: "USD" },
+    })),
+  })),
+});
+
+/* ---------- page shell ---------- */
+
+const NAV = [["/full-menu", "Menu"], ["/pancakes", "Pancakes"], ["/brunch", "Brunch"], ["/about", "Story"], ["/visit", "Visit"]];
+
+const header = (path: string) => `<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap bar">
+<a class="logo" href="/"><img src="/img/jf/logo-ink.webp" width="297" height="400" alt="Jealous Fork home" style="height:52px;width:auto"></a>
+<nav class="main" aria-label="Main">${NAV.map(([h, t]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+<a class="btn" href="/order">Order online</a>
+<details class="menu"><summary>Menu</summary><div>${[...NAV.map(([h, t]) => [h, t === "Menu" ? "Full menu" : t]), ["/breakfast-near-me", "Breakfast"], ["/sandwiches", "Sandwiches"], ["/burgers", "Burgers"], ["/faq", "Questions"], ["/order", "Order online"]].map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</div></details>
+</div></header>`;
+
+const footer = () => `<footer><div class="wrap"><div class="cols">
+<div><a class="logo" href="/"><img src="/img/jf/logo-cream.webp" width="297" height="400" alt="Jealous Fork" loading="lazy" style="height:96px;width:auto"></a>
+<p style="margin-top:16px">${ADDRESS_LINE}<br><a href="tel:${BIZ.phone}">${BIZ.phoneDisplay}</a><br>Tue to Thu 9 to 2, Fri to Sun 9 to 3, Mon closed</p></div>
+<div><h2>Eat</h2><ul><li><a href="/full-menu">Full menu</a></li><li><a href="/breakfast-near-me">Breakfast</a></li><li><a href="/brunch">Brunch</a></li><li><a href="/pancakes">Pancakes</a></li><li><a href="/sandwiches">Sandwiches</a></li><li><a href="/burgers">Burgers</a></li></ul></div>
+<div><h2>Visit</h2><ul><li><a href="/visit">Hours and location</a></li><li><a href="/about">Our story</a></li><li><a href="/gallery">Photos</a></li><li><a href="/faq">Questions</a></li><li><a href="${BIZ.resy}" rel="noopener">Reservations on Resy</a></li><li><a href="/order">Order online</a></li></ul></div>
+<div><h2>Nearby</h2><ul>${AREAS.filter((a) => a.indexed).map((a) => `<li><a href="/near/${a.slug}">${a.name}</a></li>`).join("")}<li><a href="${BIZ.instagram}" rel="noopener">Instagram</a></li><li><a href="${BIZ.facebook}" rel="noopener">Facebook</a></li></ul></div>
+</div>
+<div class="base"><span>&copy; ${new Date().getFullYear()} Jealous Fork. <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></span><span>Powered by <a href="https://kian.kaiviu.com/">Kian</a></span></div>
+</div></footer>
+<div class="dock"><a href="/order">Order online</a><a href="tel:${BIZ.phone}">Call</a><a href="${BIZ.maps}" rel="noopener">Directions</a></div>`;
+
+// Analytics loads after the page is idle and never on preview hosts.
+export const analytics = () => (isPreview() ? "" : `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-R7TF4YG23M',{allow_ad_personalization_signals:false});addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=G-R7TF4YG23M';document.head.appendChild(s)},3000)})</script>`);
+
+export interface Page {
+  path: string;
+  title: string;
+  description: string;
+  body: string;
+  crumb?: string;
+  noindex?: boolean;
+  faqs?: Faq[];
+  extraLd?: object[];
+  preload?: { key: PhotoKey; sizes: string };
+}
+
+export function render(p: Page): string {
+  const url = `${BIZ.origin}${p.path}`;
+  const graph: object[] = [restaurantLd()];
+  if (p.crumb) graph.push({ "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: `${BIZ.origin}/` }, { "@type": "ListItem", position: 2, name: p.crumb, item: url }] });
+  if (p.faqs?.length) graph.push({ "@type": "FAQPage", "@id": `${url}#faq`, mainEntity: p.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) });
+  graph.push(...(p.extraLd || []));
+  const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+  const pre = p.preload && PHOTOS[p.preload.key];
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.description)}">
+<meta name="robots" content="${p.noindex ? "noindex, follow" : "index, follow, max-image-preview:large"}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Jealous Fork">
+<meta property="og:url" content="${url}"><meta property="og:title" content="${esc(p.title)}">
+<meta property="og:description" content="${esc(p.description)}"><meta property="og:image" content="${BIZ.origin}/img/jf/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="msvalidate.01" content="FB23385EB2BDB99D30F9204E0DF09417">
+<meta name="theme-color" content="#f5f0e7">
+<link rel="icon" href="/img/jf/logo-ink.webp" type="image/webp">
+<link rel="preload" href="/fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+${pre ? `<link rel="preload" as="image" imagesrcset="${pre.widths.map((w) => `/img/jf/${p.preload!.key}-${w}.webp ${w}w`).join(", ")}" imagesizes="${p.preload!.sizes}" fetchpriority="high">` : ""}
+<style>${CSS}</style>
+${p.noindex ? "" : `<script type="application/ld+json">${ld}</script>`}
+${analytics()}
+</head>
+<body>
+${header(p.path)}
+<main id="main">
+${p.body}
+</main>
+${footer()}
+</body>
+</html>`;
+}
+
+export { openStatus };

@@ -61,7 +61,7 @@ export default function CheckoutPage() {
   // Square credentials - loaded from environment variables
   const SQUARE_APPLICATION_ID = import.meta.env.VITE_SQUARE_APPLICATION_ID || '';
   const SQUARE_LOCATION_ID = import.meta.env.VITE_SQUARE_LOCATION_ID || '';
-  const fulfillmentEstimate = orderType === 'pickup' ? 'Pickup ready in 15–20 minutes' : 'Delivery usually arrives in 45–60 minutes';
+  const fulfillmentEstimate = orderType === 'pickup' ? 'Pickup ready in 15 to 20 minutes' : 'Delivery usually arrives in 45 to 60 minutes';
   const currentStep = showPayment ? 2 : 1;
   
 
@@ -81,7 +81,7 @@ export default function CheckoutPage() {
       setIsLoading(false);
       if (cartState.items.length === 0 && !hasRedirected.current) {
         hasRedirected.current = true;
-        setLocation('/full-menu');
+        setLocation('/order');
       }
     }, 100);
 
@@ -253,12 +253,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <SEOHead 
-        title="Checkout - Jealous Fork"
-        description="Complete your order for delivery or pickup from Jealous Fork"
-        canonical="https://www.jealousfork.com/checkout"
-        noIndex
-      />
+      <SEOHead title="Checkout | Jealous Fork" />
       
       <Navigation />
       
@@ -266,7 +261,7 @@ export default function CheckoutPage() {
         <div className="mb-6">
           <Button
             variant="ghost"
-            onClick={() => setLocation('/full-menu')}
+            onClick={() => setLocation('/order')}
             className="mb-4"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />

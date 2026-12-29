@@ -20,9 +20,9 @@ export default function OrderConfirmationPage() {
     if (match && params?.orderId) {
       fetchOrder(params.orderId);
     } else {
-      setLocation('/');
+      window.location.assign('/');
     }
-  }, [match, params?.orderId, setLocation]);
+  }, [match, params?.orderId]);
 
   const fetchOrder = async (orderId: string) => {
     try {
@@ -35,7 +35,7 @@ export default function OrderConfirmationPage() {
         description: 'Unable to load order details. Please contact us if you need assistance.',
         variant: 'destructive',
       });
-      setLocation('/');
+      window.location.assign('/');
     } finally {
       setIsLoading(false);
     }
@@ -90,11 +90,7 @@ export default function OrderConfirmationPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <SEOHead
-        title={`Order Confirmation #${order.orderId} - Jealous Fork`}
-        description="Your order has been confirmed. Thank you for choosing Jealous Fork!"
-        canonical={`https://www.jealousfork.com/order-confirmation/${order.orderId}`}
-      />
+      <SEOHead title="Order Confirmation | Jealous Fork" />
       
       <Navigation />
       
@@ -102,7 +98,7 @@ export default function OrderConfirmationPage() {
         <div className="max-w-2xl mx-auto space-y-6">
           <Button
             variant="ghost"
-            onClick={() => setLocation('/')}
+            onClick={() => window.location.assign('/')}
             className="mb-4"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -210,7 +206,7 @@ export default function OrderConfirmationPage() {
                     <p className="font-medium">Jealous Fork</p>
                     <p>14417 SW 42nd St</p>
                     <p>Miami, FL 33175</p>
-                    <a href="tel:(305)699-1430" className="text-blue-600 hover:text-blue-800">
+                    <a href="tel:+13056991430" className="text-blue-600 hover:text-blue-800">
                       (305) 699-1430
                     </a>
                   </div>
@@ -265,7 +261,7 @@ export default function OrderConfirmationPage() {
                   If you have any questions about your order, please call us:
                 </p>
                 <a 
-                  href="tel:(305)699-1430" 
+                  href="tel:+13056991430" 
                   className="text-lg font-semibold text-blue-600 hover:text-blue-800"
                 >
                   (305) 699-1430
@@ -277,14 +273,14 @@ export default function OrderConfirmationPage() {
           {/* Actions */}
           <div className="flex gap-4">
             <Button 
-              onClick={() => setLocation('/menu')} 
+              onClick={() => window.location.assign('/order')} 
               variant="outline" 
               className="flex-1"
             >
               Order Again
             </Button>
             <Button 
-              onClick={() => setLocation('/')} 
+              onClick={() => window.location.assign('/')} 
               className="flex-1"
             >
               Back to Home
