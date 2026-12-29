@@ -81,7 +81,7 @@ ${visitBlock()}`,
 
 /* ---------- full menu ---------- */
 export function fullMenu(menu: MenuSection[]): string {
-  const id = (k: string) => k.replace(/[^a-z0-9]+/g, "-");
+  const id = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const dish = (d: PublicDish) =>
     `<article class="dish${d.photo ? " pic" : ""}">${d.photo ? `<img src="/img/jf/${d.photo}-240.webp" width="240" height="${Math.round((240 * PHOTOS[d.photo].h) / PHOTOS[d.photo].w)}" alt="${esc(d.name)}" loading="lazy" decoding="async">` : ""}<h3>${esc(d.name)}</h3><span class="price">${money(d.price)}</span>${d.description ? `<p>${esc(d.description)}</p>` : ""}</article>`;
   return render({
@@ -91,8 +91,8 @@ export function fullMenu(menu: MenuSection[]): string {
     description: "The full Jealous Fork menu with prices: pancakes, breakfast, brunch, sandwiches, coffee and drinks. Order online for pickup or delivery.",
     extraLd: menu.length ? [menuLd(menu)] : [],
     body: `<div class="wrap" style="padding-block:40px 24px"><p class="status">${openStatus()}</p><h1>Menu and prices</h1><p class="lead">Pulled from our point of sale, so the dishes and prices match what we are selling. Prices are in US dollars before tax.</p>${actions(["/visit", "Hours and location"])}</div>
-<nav class="chips" aria-label="Menu sections"><div class="wrap">${menu.map((s) => `<a href="#${id(s.key)}">${esc(s.name)}</a>`).join("")}</div></nav>
-<div class="wrap" style="padding-bottom:96px">${menu.length ? menu.map((s) => `<section class="msec" id="${id(s.key)}"><h2>${esc(s.name)}</h2><div class="dishes">${s.dishes.map(dish).join("")}</div></section>`).join("") : NO_MENU}${moreLinks("/full-menu")}</div>`,
+<nav class="chips" aria-label="Menu sections"><div class="wrap">${menu.map((s) => `<a href="#${id(s.name)}">${esc(s.name)}</a>`).join("")}</div></nav>
+<div class="wrap" style="padding-bottom:96px">${menu.length ? menu.map((s) => `<section class="msec" id="${id(s.name)}"><h2>${esc(s.name)}</h2><div class="dishes">${s.dishes.map(dish).join("")}</div></section>`).join("") : NO_MENU}${moreLinks("/full-menu")}</div>`,
   });
 }
 

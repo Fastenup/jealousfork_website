@@ -342,14 +342,14 @@ export default function OrderPage() {
             <h3 className="text-xl sm:text-2xl font-bold mb-6 text-center">Operating Hours</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 text-center max-w-3xl mx-auto">
               <div className="p-4">
-                <h4 className="text-base sm:text-lg font-semibold text-green-400 mb-2">Jealous Fork</h4>
+                <h4 className="text-base sm:text-lg font-semibold text-white mb-2">Jealous Fork</h4>
                 <p className="text-gray-300 text-sm sm:text-base">Tuesday - Sunday</p>
                 <p className="text-gray-300 text-sm sm:text-base">Tue-Thu 9:00 AM - 2:00 PM</p>
                 <p className="text-gray-300 text-sm sm:text-base">Fri-Sun 9:00 AM - 3:00 PM</p>
                 <p className="text-xs sm:text-sm text-gray-400 mt-2">Artisan Pancakes & Breakfast</p>
               </div>
               <div className="p-4">
-                <h4 className="text-base sm:text-lg font-semibold text-green-400 mb-2">Beverages</h4>
+                <h4 className="text-base sm:text-lg font-semibold text-white mb-2">Beverages</h4>
                 <p className="text-gray-300 text-sm sm:text-base">Tuesday - Sunday</p>
                 <p className="text-gray-300 text-sm sm:text-base">During operating hours</p>
                 <p className="text-xs sm:text-sm text-gray-400 mt-2">Cocktails, Coffee & More</p>
