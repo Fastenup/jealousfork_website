@@ -209,7 +209,7 @@ export default function OrderPage() {
         {item.description && (
           <p className="text-sm text-gray-600 mt-1 line-clamp-2">{item.description}</p>
         )}
-        <span className="mt-auto pt-2 text-base font-bold text-green-700">{money(item.price)}</span>
+        <span className="mt-auto pt-2 text-base font-bold text-foreground">{money(item.price)}</span>
       </button>
       <div className="relative w-28 sm:w-32 flex-shrink-0 self-stretch min-h-[7rem]">
         {item.imageUrl && (

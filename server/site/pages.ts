@@ -130,6 +130,7 @@ export function breakfast(menu: MenuSection[]): string {
     faqs: [
       { q: "What time does breakfast start?", a: `We open at 9 AM. ${HOURS_SENTENCE}.` },
       { q: "What is on the breakfast menu?", a: plates.length ? plates.map((d) => `${d.name} ${money(d.price)}`).join(", ") + "." : "Breakfast sandwiches, eggs, French toast and pancakes." },
+      { q: "Do you serve French toast?", a: priceOf(menu, "pan perdu (french toast)") ? `Yes. It is listed as Pan Perdu, ${priceOf(menu, "pan perdu (french toast)")}, with creme anglaise and your choice of setup.` : "See the menu for current French toast." },
       whereFaq, orderFaq,
     ],
   });
@@ -151,6 +152,7 @@ export function brunch(menu: MenuSection[]): string {
     faqs: [
       { q: "What are the weekend brunch hours?", a: "Friday, Saturday and Sunday from 9 AM to 3 PM. Tuesday to Thursday from 9 AM to 2 PM. Closed Monday." },
       { q: "Do you take reservations for brunch?", a: "Reservations are handled through Resy and depend on availability." },
+      { q: "Is there parking?", a: "Yes, the restaurant is in a shopping plaza with a parking lot in front, on SW 42nd St near SW 144th Ave." },
       { q: "Is there a bottomless mimosa?", a: priceOf(menu, "bottomless mimosa") ? `Yes, the bottomless mimosa is ${priceOf(menu, "bottomless mimosa")}.` : "Please call us for current drink offers." },
       whereFaq,
     ],
