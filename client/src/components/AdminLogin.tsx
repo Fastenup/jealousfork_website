@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 interface AdminLoginProps {
-  onLogin: (password: string) => boolean;
+  onLogin: (password: string) => Promise<boolean>;
   onCancel: () => void;
 }
 
@@ -16,7 +16,7 @@ export default function AdminLogin({ onLogin, onCancel }: AdminLoginProps) {
     setError('');
 
     try {
-      const success = onLogin(password);
+      const success = await onLogin(password);
       if (!success) {
         setError('Invalid password. Please try again.');
       }

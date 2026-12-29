@@ -13,6 +13,7 @@ import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { db, pool } from "./db";
 import { eq } from "drizzle-orm";
 import { assertOnlineOrderingOpen, getOnlineOrderingStatus } from "./onlineOrderingStatus";
+import { setupAdminAuth } from "./adminAuth";
 
 // Order request validation schema
 const orderRequestSchema = z.object({
@@ -83,6 +84,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   } catch (error: any) {
     console.warn('Square service not configured:', error?.message || 'Unknown error');
   }
+
+  // Admin auth guard: must stay ahead of every route below
+  setupAdminAuth(app);
 
   // IndexNow API for Bing instant indexing
   const INDEXNOW_KEY = '504b28f2e729d75f2deb57345daf9cb9';
