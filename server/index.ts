@@ -5,6 +5,7 @@ import { initializeScheduledSync } from "./squareScheduler";
 import { initializeHoursSync } from "./hoursScheduler";
 import path from "path";
 import compression from "compression";
+import { registerThumbs } from "./thumbs";
 import { registerSite } from "./site/router";
 import { isPreview } from "./site/layout";
 import { getSiteMenu } from "./site/menu";
@@ -91,6 +92,7 @@ if (isPreview()) {
 
 (async () => {
   registerSite(app);
+  registerThumbs(app);
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

@@ -26,6 +26,7 @@
 }
 
 @font-face { font-family: "JF Display"; src: url(/fonts/bricolage-display-latin.woff2) format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "JF Fallback"; src: local("Arial Narrow"), local("Roboto Condensed"), local("Arial"); size-adjust: 86%; ascent-override: 104%; descent-override: 26%; }
 @font-face { font-family: Inter; src: url(/fonts/inter-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: Inter; src: url(/fonts/inter-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
 
@@ -45,5 +46,23 @@
 
 /* v2: display headings use the condensed grotesk, sentence case */
 @layer base {
-  h1, h2, .font-serif { font-family: "JF Display", system-ui, sans-serif; font-weight: 640; letter-spacing: -0.01em; }
+  h1, h2, .font-serif { font-family: "JF Display", "JF Fallback", system-ui, sans-serif; font-weight: 640; letter-spacing: -0.01em; }
+}
+
+@layer base {
+  :where(a, button, input, textarea, [role="radio"], [role="checkbox"]):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+}
+
+/* v2 shared pieces for the ordering pages */
+@layer components {
+  .jf-card { @apply rounded-[22px] border-0 bg-white shadow-none; }
+  .jf-pill { @apply h-[54px] rounded-full px-7 text-base font-semibold; }
+  .jf-icon { @apply grid h-10 w-10 flex-shrink-0 place-items-center rounded-full bg-foreground text-background; }
+  .jf-price { @apply font-serif tabular-nums leading-none; }
+  .jf-field { @apply h-12 rounded-[14px] bg-white text-base; }
+}
+
+@layer utilities {
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
 }

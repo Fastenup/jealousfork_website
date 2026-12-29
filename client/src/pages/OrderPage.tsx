@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { thumb, thumbSet } from '@/lib/thumb';
 import { formatModifierListName, formatModifierName } from '@/lib/formatMenuText';
 import { useMenu, MenuItem, MenuModifierList as ModifierList } from '@/hooks/useMenu';
 import { Search, X, ShoppingBag, Plus, Flame } from 'lucide-react';
@@ -197,31 +198,44 @@ export default function OrderPage() {
   const suggestFor = (exclude?: string, limit = 3) =>
     upsells.filter(u => u.inStock && !inCartIds.has(u.id) && u.id !== exclude).slice(0, limit);
 
-  const renderCard = (item: MenuItem) => (
-    <div key={item.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex" data-testid="menu-item">
+  // eager: the first cards on screen load right away, everything else stays lazy
+  const renderCard = (item: MenuItem, index: number, eager = false) => (
+    <div key={item.id} className="jf-card group flex overflow-hidden sm:flex-col-reverse sm:justify-end" data-testid="menu-item">
       <button
         type="button"
         onClick={() => handleAddToCart(item)}
-        className="flex-1 min-w-0 p-3 sm:p-4 text-left flex flex-col"
+        className="flex min-w-0 flex-1 flex-col rounded-[22px] p-4 text-left sm:p-5"
         disabled={!item.inStock}
       >
-        <h3 className="text-base font-semibold text-gray-900 leading-snug">{item.name}</h3>
+        <h3 className="text-base font-semibold leading-snug text-foreground sm:text-[1.08rem]">{item.name}</h3>
         {item.description && (
-          <p className="text-sm text-gray-600 mt-1 line-clamp-2">{item.description}</p>
+          <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
         )}
-        <span className="mt-auto pt-2 text-base font-bold text-foreground">{money(item.price)}</span>
+        <span className="jf-price mt-auto pt-3 text-2xl font-semibold text-foreground">{money(item.price)}</span>
       </button>
-      <div className="relative w-28 sm:w-32 flex-shrink-0 self-stretch min-h-[7rem]">
+      <div className={`relative flex-shrink-0 self-stretch ${item.imageUrl ? 'min-h-[8.5rem] w-32 p-2 sm:aspect-[4/3] sm:w-full' : 'w-16 sm:h-16 sm:w-full'}`}>
         {item.imageUrl && (
-          <img src={item.imageUrl} alt={item.name} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+          <div className="relative h-full w-full overflow-hidden rounded-2xl bg-muted">
+            <img
+              src={thumb(item.imageUrl, 240)}
+              srcSet={thumbSet(item.imageUrl)}
+              sizes="(min-width: 1024px) 330px, (min-width: 640px) 45vw, 112px"
+              alt={item.name}
+              width={480}
+              height={360}
+              className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-1000 motion-safe:group-hover:scale-105"
+              loading={eager && index < 3 ? 'eager' : 'lazy'}
+              {...(eager && index === 0 ? { fetchpriority: 'high' } : {})}
+            />
+          </div>
         )}
         <button
           type="button"
           onClick={() => handleAddToCart(item)}
           disabled={!item.inStock}
           aria-label={`Add ${item.name} to cart`}
-          className={`absolute bottom-2 right-2 h-11 w-11 rounded-full shadow-md flex items-center justify-center ${
-            item.inStock ? 'bg-gray-900 text-white hover:bg-gray-800 active:bg-gray-700' : 'bg-gray-200 text-gray-500'
+          className={`absolute bottom-3.5 right-3.5 grid h-11 w-11 place-items-center rounded-full shadow-md ${
+            item.inStock ? 'bg-foreground text-background active:scale-95' : 'bg-muted text-muted-foreground'
           }`}
         >
           <Plus className="h-5 w-5" />
@@ -234,43 +248,43 @@ export default function OrderPage() {
     <>
       <SEOHead title="Order Online | Jealous Fork" />
 
-      <div className="min-h-screen bg-gray-50 pb-24">
+      <div className="min-h-screen bg-background pb-24">
         <Navigation />
 
-        <section className="bg-black text-white pt-24 pb-6 sm:pt-28 sm:pb-8">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="font-serif text-3xl sm:text-5xl mb-2">Order Online</h1>
-            <p className="text-sm sm:text-base text-gray-300">Pickup in 15-20 min. Delivery available. Live from our kitchen.</p>
-          </div>
+        <main>
+        <section className="mx-auto max-w-[1480px] px-5 pb-5 pt-[96px] sm:pt-[124px] lg:px-[72px]">
+          <h1 className="text-[clamp(3.3rem,12.6vw,8.5rem)] leading-[0.9]">Order <span className="text-muted-foreground">Online</span></h1>
+          <p className="mt-4 max-w-[52ch] text-base text-muted-foreground sm:text-lg">Pickup in 15-20 min. Delivery available. Live from our kitchen.</p>
         </section>
 
         {/* Sticky search + category bar */}
-        <div ref={barRef} className="sticky top-[68px] z-40 bg-white border-b shadow-sm" data-testid="menu-bar">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <div ref={barRef} className="sticky top-[68px] z-40 border-y border-foreground/10 bg-background/95 backdrop-blur-xl" data-testid="menu-bar">
+          <div className="mx-auto max-w-[1480px] px-3 pt-3 sm:px-6 lg:px-[72px]">
+            <div className="relative sm:max-w-md">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search the menu"
                 aria-label="Search the menu"
-                className="w-full h-10 pl-9 pr-9 rounded-full bg-gray-100 text-base focus:outline-none focus:ring-2 focus:ring-gray-900"
+                className="h-11 w-full rounded-full bg-white pl-11 pr-11 text-base placeholder:text-muted-foreground"
               />
               {query && (
-                <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground">
                   <X className="h-4 w-4" />
                 </button>
               )}
             </div>
-            <div className="relative flex overflow-x-auto overflow-y-hidden scrollbar-hide gap-2 py-2">
+            <div className="relative flex min-h-[64px] gap-2 overflow-x-auto overflow-y-hidden py-3 scrollbar-hide">
               {navKeys.map((key) => (
                 <button
                   key={key}
                   ref={(el) => (chipRefs.current[key] = el)}
                   onClick={() => scrollToCategory(key)}
-                  className={`flex-shrink-0 px-4 rounded-full text-sm font-medium whitespace-nowrap h-9 transition-colors ${
-                    activeCategory === key ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  aria-current={activeCategory === key ? 'true' : undefined}
+                  className={`h-10 flex-shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
+                    activeCategory === key ? 'bg-foreground text-background' : 'bg-muted text-foreground hover:bg-foreground hover:text-background'
                   }`}
                 >
                   {key === POPULAR_KEY && <Flame className="inline h-3.5 w-3.5 mr-1 -mt-0.5" />}
@@ -281,29 +295,29 @@ export default function OrderPage() {
           </div>
         </div>
 
-        <section className="py-5 sm:py-8">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <section className="min-h-screen py-6 sm:py-10">
+          <div className="mx-auto max-w-[1480px] px-3 sm:px-6 lg:px-[72px]">
             {isLoading && (
-              <div className="text-center py-12">
-                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-                <p className="mt-4 text-gray-600">Loading menu...</p>
+              <div role="status" className="grid grid-cols-1 gap-3 pt-14 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <span className="sr-only">Loading menu...</span>
+                {Array.from({ length: 8 }, (_, i) => <div key={i} className="h-36 rounded-[22px] bg-muted sm:h-80" />)}
               </div>
             )}
 
             {error && (
               <div className="text-center py-12">
-                <p className="text-red-600">Failed to load menu. Please try again.</p>
+                <p className="text-destructive">Failed to load menu. Please try again.</p>
               </div>
             )}
 
             {!isLoading && !error && (
-              <div className="space-y-8 sm:space-y-10">
+              <div className="space-y-12 sm:space-y-20">
                 {popularVisible.length > 0 && (
                   <section ref={(el) => (sectionRefs.current[POPULAR_KEY] = el)} id="category-popular" className="scroll-mt-44">
-                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Popular</h2>
-                    <p className="text-gray-600 text-sm mb-3">What guests order most</p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                      {popularVisible.map(renderCard)}
+                    <h2 className="text-4xl leading-none sm:text-6xl">Popular</h2>
+                    <p className="mt-2 text-sm text-muted-foreground sm:text-base">What guests order most</p>
+                    <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+                      {popularVisible.map((item, i) => renderCard(item, i, true))}
                     </div>
                   </section>
                 )}
@@ -315,12 +329,12 @@ export default function OrderPage() {
                     id={`category-${category}`}
                     className="scroll-mt-44"
                   >
-                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{displayName(category, categorizedItems[category]?.[0]?.category)}</h2>
+                    <h2 className="text-4xl leading-none sm:text-6xl">{displayName(category, categorizedItems[category]?.[0]?.category)}</h2>
                     {categoryConfig[category]?.description && (
-                      <p className="text-gray-600 text-sm mb-3">{categoryConfig[category].description}</p>
+                      <p className="mt-2 text-sm text-muted-foreground sm:text-base">{categoryConfig[category].description}</p>
                     )}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mt-3">
-                      {categorizedItems[category]?.map(renderCard)}
+                    <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+                      {categorizedItems[category]?.map((item, i) => renderCard(item, i))}
                     </div>
                   </section>
                 ))}
@@ -329,59 +343,60 @@ export default function OrderPage() {
 
             {!isLoading && !error && activeCategories.length === 0 && (
               <div className="text-center py-12">
-                <p className="text-gray-700 text-lg">{q ? `No items match "${query}".` : 'No menu items available at this time.'}</p>
-                {q && <button onClick={() => setQuery('')} className="mt-2 text-sm underline text-gray-600">Clear search</button>}
+                <p className="text-lg text-foreground">{q ? `No items match "${query}".` : 'No menu items available at this time.'}</p>
+                {q && <button onClick={() => setQuery('')} className="mt-3 h-11 rounded-full bg-muted px-5 text-sm font-semibold">Clear search</button>}
               </div>
             )}
           </div>
         </section>
 
         {/* Operating Hours Footer */}
-        <section className="bg-gray-900 text-white py-8 sm:py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h3 className="text-xl sm:text-2xl font-bold mb-6 text-center">Operating Hours</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 text-center max-w-3xl mx-auto">
-              <div className="p-4">
-                <h4 className="text-base sm:text-lg font-semibold text-white mb-2">Jealous Fork</h4>
-                <p className="text-gray-300 text-sm sm:text-base">Tuesday - Sunday</p>
-                <p className="text-gray-300 text-sm sm:text-base">Tue-Thu 9:00 AM - 2:00 PM</p>
-                <p className="text-gray-300 text-sm sm:text-base">Fri-Sun 9:00 AM - 3:00 PM</p>
-                <p className="text-xs sm:text-sm text-gray-400 mt-2">Artisan Pancakes & Breakfast</p>
+        <section className="mx-3 mb-6 rounded-[22px] bg-foreground py-10 text-[#efe6d6] sm:mx-6 sm:py-16">
+          <div className="mx-auto max-w-3xl px-5 text-center">
+            <h2 className="mb-8 text-4xl leading-none sm:text-6xl">Operating Hours</h2>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
+              <div className="p-2">
+                <h3 className="mb-2 text-base font-semibold text-white sm:text-lg">Jealous Fork</h3>
+                <p className="text-sm sm:text-base">Tuesday - Sunday</p>
+                <p className="text-sm sm:text-base">Tue-Thu 9:00 AM - 2:00 PM</p>
+                <p className="text-sm sm:text-base">Fri-Sun 9:00 AM - 3:00 PM</p>
+                <p className="mt-2 text-xs text-[#b9ae9b] sm:text-sm">Artisan Pancakes & Breakfast</p>
               </div>
-              <div className="p-4">
-                <h4 className="text-base sm:text-lg font-semibold text-white mb-2">Beverages</h4>
-                <p className="text-gray-300 text-sm sm:text-base">Tuesday - Sunday</p>
-                <p className="text-gray-300 text-sm sm:text-base">During operating hours</p>
-                <p className="text-xs sm:text-sm text-gray-400 mt-2">Cocktails, Coffee & More</p>
+              <div className="p-2">
+                <h3 className="mb-2 text-base font-semibold text-white sm:text-lg">Beverages</h3>
+                <p className="text-sm sm:text-base">Tuesday - Sunday</p>
+                <p className="text-sm sm:text-base">During operating hours</p>
+                <p className="mt-2 text-xs text-[#b9ae9b] sm:text-sm">Cocktails, Coffee & More</p>
               </div>
             </div>
-            <p className="text-center text-red-400 mt-6 font-medium text-sm sm:text-base">
+            <p className="mt-8 inline-block rounded-full bg-[#efe6d6] px-5 py-2 text-sm font-semibold text-foreground">
               CLOSED MONDAYS
             </p>
           </div>
         </section>
+        </main>
       </div>
 
       {/* Added prompt with one-tap add-ons */}
       {justAdded && (
         <div className="fixed left-0 right-0 bottom-20 z-40 px-3 sm:px-6 pointer-events-none" data-testid="added-prompt">
-          <div className="max-w-xl mx-auto bg-white rounded-xl shadow-xl border border-gray-200 p-3 pointer-events-auto">
+          <div className="pointer-events-auto mx-auto max-w-xl rounded-[22px] border border-foreground/10 bg-white p-4 shadow-xl">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-gray-900 truncate">Added {justAdded.name}</p>
-              <button onClick={() => setJustAdded(null)} aria-label="Dismiss" className="text-gray-500 p-1"><X className="h-4 w-4" /></button>
+              <p className="truncate text-sm font-semibold text-foreground">Added {justAdded.name}</p>
+              <button onClick={() => setJustAdded(null)} aria-label="Dismiss" className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full text-muted-foreground"><X className="h-4 w-4" /></button>
             </div>
             {suggestFor(justAdded.id).length > 0 && (
               <>
-                <p className="text-xs text-gray-600 mt-1 mb-2">Add a drink or side?</p>
+                <p className="mb-2 mt-1 text-xs text-muted-foreground">Add a drink or side?</p>
                 <div className="flex gap-2 overflow-x-auto scrollbar-hide">
                   {suggestFor(justAdded.id).map(u => (
                     <button
                       key={u.id}
                       onClick={() => { quickAdd(u); showAddedPrompt(u); }}
-                      className="flex-shrink-0 flex items-center gap-2 rounded-full bg-gray-100 hover:bg-gray-200 pl-3 pr-2 h-10 text-sm"
+                      className="flex h-10 flex-shrink-0 items-center gap-2 rounded-full bg-muted pl-4 pr-3 text-sm"
                     >
                       <span className="font-medium">{u.name}</span>
-                      <span className="text-gray-600">{money(u.price)}</span>
+                      <span className="jf-price text-base">{money(u.price)}</span>
                       <Plus className="h-4 w-4" />
                     </button>
                   ))}
@@ -394,30 +409,25 @@ export default function OrderPage() {
 
       {/* Cart bar: item count + subtotal */}
       {itemCount > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 p-3 bg-white/95 border-t shadow-[0_-4px_12px_rgba(0,0,0,0.08)]" data-testid="cart-bar">
+        <div className="fixed inset-x-0 bottom-0 z-40 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]" data-testid="cart-bar">
           <button
             onClick={() => setCartOpen(true)}
-            className="max-w-xl mx-auto w-full h-12 rounded-xl bg-gray-900 text-white flex items-center justify-between px-4 font-semibold"
+            className="mx-auto flex h-[58px] w-full max-w-xl items-center justify-between rounded-full bg-foreground px-6 font-semibold text-background shadow-[0_10px_40px_rgba(0,0,0,0.22)]"
           >
             <span className="flex items-center gap-2">
               <ShoppingBag className="h-5 w-5" />
               View cart ({itemCount})
             </span>
-            <span>{money(cartState.subtotal)}</span>
+            <span className="jf-price text-2xl">{money(cartState.subtotal)}</span>
           </button>
         </div>
       )}
 
-      <style>{`
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-      `}</style>
-
       {/* Item Customization Dialog */}
       <Dialog open={!!customizeItem} onOpenChange={(open) => !open && setCustomizeItem(null)}>
-        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-h-[85vh] w-[calc(100%-20px)] max-w-md overflow-y-auto rounded-[22px] bg-white sm:rounded-[22px]">
           <DialogHeader>
-            <DialogTitle>{customizeItem?.name}</DialogTitle>
+            <DialogTitle className="pr-6 font-serif text-3xl leading-none">{customizeItem?.name}</DialogTitle>
             <DialogDescription>
               ${customizeItem?.price.toFixed(2)} - Customize your order
             </DialogDescription>
@@ -425,24 +435,24 @@ export default function OrderPage() {
 
           <div className="space-y-6 py-4">
             {customizeItem?.imageUrl && (
-              <img src={customizeItem.imageUrl} alt={customizeItem.name} className="w-full h-40 object-cover rounded-lg" />
+              <img src={thumb(customizeItem.imageUrl, 720)} alt={customizeItem.name} className="h-48 w-full rounded-2xl object-cover" />
             )}
-            {customizeItem?.description && <p className="text-sm text-gray-600">{customizeItem.description}</p>}
+            {customizeItem?.description && <p className="text-sm text-muted-foreground">{customizeItem.description}</p>}
 
             {/* Modifier Lists */}
             {customizeItem?.modifierLists?.map((modList) => (
               <div key={modList.id} className="space-y-3">
-                <h4 className="font-medium text-sm text-gray-900">
+                <h4 className="text-sm font-semibold text-foreground">
                   {formatModifierListName(modList.name)}
                   {modList.selectionType === 'SINGLE' && (
-                    <span className="text-gray-500 font-normal ml-2">(Choose one)</span>
+                    <span className="ml-2 font-normal text-muted-foreground">(Choose one)</span>
                   )}
                 </h4>
                 <div className="space-y-2">
                   {modList.modifiers.map((mod) => (
                     <label
                       key={mod.id}
-                      className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 cursor-pointer"
+                      className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[14px] p-2 hover:bg-background"
                     >
                       <Checkbox
                         checked={selectedModifiers.some(m => m.id === mod.id)}
@@ -452,7 +462,7 @@ export default function OrderPage() {
                       />
                       <span className="flex-1 text-sm">{formatModifierName(mod.name)}</span>
                       {mod.price > 0 && (
-                        <span className="text-sm text-gray-500">+${mod.price.toFixed(2)}</span>
+                        <span className="text-sm text-muted-foreground">+${mod.price.toFixed(2)}</span>
                       )}
                     </label>
                   ))}
@@ -472,25 +482,25 @@ export default function OrderPage() {
                 placeholder="e.g., No onions, extra sauce..."
                 rows={2}
                 maxLength={200}
-                className="resize-none"
+                className="resize-none rounded-[14px] text-base"
               />
-              <p className="text-xs text-gray-400">{specialInstructions.length}/200</p>
+              <p className="text-xs text-muted-foreground">{specialInstructions.length}/200</p>
             </div>
           </div>
 
           {customizeItem && suggestFor(customizeItem.id).length > 0 && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3" data-testid="modal-upsell">
-              <p className="text-sm font-semibold text-gray-900 mb-2">Add a drink or side?</p>
+            <div className="rounded-2xl bg-background p-4" data-testid="modal-upsell">
+              <p className="mb-2 text-sm font-semibold text-foreground">Add a drink or side?</p>
               <div className="flex flex-wrap gap-2">
                 {suggestFor(customizeItem.id).map(u => (
                   <button
                     key={u.id}
                     type="button"
                     onClick={() => quickAdd(u)}
-                    className="flex items-center gap-2 rounded-full bg-white border border-gray-200 hover:bg-gray-100 pl-3 pr-2 h-9 text-sm"
+                    className="flex h-10 items-center gap-2 rounded-full bg-muted pl-4 pr-3 text-sm"
                   >
                     <span className="font-medium">{u.name}</span>
-                    <span className="text-gray-600">{money(u.price)}</span>
+                    <span className="jf-price text-base">{money(u.price)}</span>
                     <Plus className="h-4 w-4" />
                   </button>
                 ))}
@@ -499,7 +509,7 @@ export default function OrderPage() {
           )}
 
           <DialogFooter>
-            <Button onClick={handleConfirmCustomization} className="w-full">
+            <Button onClick={handleConfirmCustomization} className="jf-pill w-full">
               Add to Cart - {money(getTotalWithModifiers())}
             </Button>
           </DialogFooter>

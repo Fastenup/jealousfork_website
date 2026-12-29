@@ -10,9 +10,14 @@ const TITLES: Array<[RegExp, string]> = [
 
 export const isAppRoute = (pathname: string) => TITLES.some(([p]) => p.test(pathname));
 
+// Start the display font, and on the menu page the menu request, before the app script runs.
+const preloads = (pathname: string) =>
+  `<link rel="preload" href="/fonts/bricolage-display-latin.woff2" as="font" type="font/woff2" crossorigin>` +
+  (/^\/order\/?$/.test(pathname) ? `<link rel="preload" href="/api/menu" as="fetch" crossorigin="use-credentials">` : "");
+
 export function appShell(html: string, pathname: string): string {
   const title = TITLES.find(([p]) => p.test(pathname))?.[1] ?? "Jealous Fork";
   return html
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`)
-    .replace("</head>", () => `${analytics()}</head>`);
+    .replace("</head>", () => `${preloads(pathname)}${analytics()}</head>`);
 }
