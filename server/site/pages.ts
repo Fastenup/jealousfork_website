@@ -46,7 +46,7 @@ const stripPreload = (key: PhotoKey) => [{ key, sizes: "(min-width:900px) 32vw, 
 
 const kianSlot = () =>
   kianOn()
-    ? `<div data-kian-slot="booking-phone" class="actions" style="margin-top:14px;align-items:center">${btn(KIAN.waitlist, "Join the waitlist", "", ' rel="noopener"')}<a href="${KIAN.page}" rel="noopener" style="padding:12px 6px;font-weight:600">Order ahead with Kian</a></div>`
+    ? `<div data-kian-slot="booking-phone" class="actions" style="margin-top:14px;align-items:center">${btn(KIAN.waitlist, "Join the waitlist", "", ' rel="noopener"')}<a href="${KIAN.page}" rel="noopener" style="padding:12px 6px;font-weight:600">Order ahead with Kian</a><script src="https://app.kian.kaiviu.com/embed.js" data-slug="jealous-fork" data-mode="float" data-accent="#0f0e0c" async></script></div>`
     : `<div data-kian-slot="booking-phone" hidden></div>`;
 
 const visitBlock = (h: "h1" | "h2" = "h2", title = "Find the neon script on SW 42nd St") => `<section class="sec white" id="visit"><div class="wrap split">
