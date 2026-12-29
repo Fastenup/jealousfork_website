@@ -180,6 +180,9 @@ var r=d.querySelectorAll('.rv');if(!('IntersectionObserver'in window)){r.forEach
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px'});r.forEach(function(e){io.observe(e)});
 var c=d.querySelectorAll('.chips a');if(c.length){var m={};c.forEach(function(a){m[a.hash.slice(1)]=a});var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){c.forEach(function(a){a.classList.remove('on')});var a=m[e.target.id];if(a){a.classList.add('on');a.scrollIntoView({block:'nearest',inline:'center'})}}})},{rootMargin:'-30% 0px -60% 0px'});d.querySelectorAll('.msec').forEach(function(x){so.observe(x)})}})()</script>`;
 
+// Kian's floating button appears late and sits bottom right: hide it while it would cover a hero button.
+const FLOAT_GUARD = `<script>(function(){function c(){var f=document.querySelector('[data-kian-reserve]');if(!f)return;var a=f.getBoundingClientRect(),hit=false;document.querySelectorAll('.hero .actions .btn,.phead .actions .btn').forEach(function(e){var b=e.getBoundingClientRect();if(b.left<a.right+8&&b.right>a.left-8&&b.top<a.bottom+8&&b.bottom>a.top-8)hit=true});f.style.visibility=hit?'hidden':''}addEventListener('scroll',c,{passive:true});addEventListener('resize',c);addEventListener('load',c);new MutationObserver(c).observe(document.body,{childList:true})})()</script>`;
+
 // Analytics loads after the page is idle and never on preview or demo hosts.
 export const analytics = () => {
   const id = SITE.seo.ga4;
@@ -245,7 +248,7 @@ ${header(p.path, !!p.over, loc)}
 ${p.body}
 </main>
 ${footer(loc)}
-${SCRIPT}
+${SCRIPT}${kianOn() ? `\n${FLOAT_GUARD}` : ""}
 </body>
 </html>`;
 }
