@@ -262,6 +262,8 @@ footer .base a{color:var(--cream)}
 .dock a:first-child{background:var(--cream);color:var(--ink)}
 .dock svg{width:17px;height:17px}
 @media(min-width:900px){.dock{display:none}}
+/* Kian floating button (only present when KIAN_EMBED=on): sit above the phone dock */
+@media(max-width:899px){button[data-kian-reserve]{bottom:calc(80px + env(safe-area-inset-bottom))!important;right:10px!important}}
 
 /* scroll reveal: only when JS runs and motion is welcome */
 @media(prefers-reduced-motion:no-preference){.js .rv{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease)}.js .rv.in{opacity:1;transform:none}.js .rv.d1{transition-delay:.08s}.js .rv.d2{transition-delay:.16s}.js .rv.d3{transition-delay:.24s}}
