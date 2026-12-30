@@ -5,6 +5,9 @@ import type { SquareMenuItem } from './squareMenuSync';
 
 // Catalog entries that are sellable in Square but are not food or drink for online ordering.
 const EXCLUDED_CATEGORIES = new Set(['shop jealous']);
+// Retired Jealous Burger evening categories still exist in Square (old prices such as an $8.99 Classic Burger).
+// Dropped here so /api/menu, the ordering app and the site never carry them.
+const RETIRED_CATEGORIES = new Set(['apps', 'burgers', 'fries']);
 const EXCLUDED_NAME_PATTERNS: RegExp[] = [
   /^\$/,                // internal price-adjust entries like "$EXTRA ..."
   /opening game/i,
@@ -54,7 +57,7 @@ export function presentMenuItems(items: SquareMenuItem[]): SquareMenuItem[] {
   const seen = new Map<string, SquareMenuItem>();
   for (const raw of items) {
     const category = normalizeCategory(raw.category);
-    if (EXCLUDED_CATEGORIES.has(category.toLowerCase())) continue;
+    if (EXCLUDED_CATEGORIES.has(category.toLowerCase()) || RETIRED_CATEGORIES.has(category.toLowerCase())) continue;
     if (EXCLUDED_NAME_PATTERNS.some(p => p.test(raw.name))) continue;
     if (!(raw.price > 0)) continue; // free sauces and zero-price entries clutter the menu
     const item = { ...raw, name: tidyName(raw.name), category };

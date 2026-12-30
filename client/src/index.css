@@ -3,51 +3,32 @@
 @tailwind utilities;
 
 :root {
-  --background: hsl(0, 0%, 100%);
-  --foreground: hsl(0, 0%, 9%);
-  --muted: hsl(0, 0%, 96%);
-  --muted-foreground: hsl(0, 0%, 45%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(0, 0%, 9%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(0, 0%, 9%);
-  --border: hsl(0, 0%, 89%);
-  --input: hsl(0, 0%, 89%);
-  --primary: hsl(0, 0%, 9%);
-  --primary-foreground: hsl(0, 0%, 98%);
-  --secondary: hsl(0, 0%, 96%);
-  --secondary-foreground: hsl(0, 0%, 9%);
-  --accent: hsl(0, 0%, 96%);
-  --accent-foreground: hsl(0, 0%, 9%);
-  --destructive: hsl(0, 84.2%, 60.2%);
-  --destructive-foreground: hsl(0, 0%, 98%);
-  --ring: hsl(0, 0%, 9%);
-  --radius: 0.5rem;
-  --accent-color: hsl(0, 0%, 20%);
+  --background: #f7f3ec;
+  --foreground: #0f0e0c;
+  --muted: #ebe3d5;
+  --muted-foreground: #5f584d;
+  --popover: #ffffff;
+  --popover-foreground: #11100e;
+  --card: #ffffff;
+  --card-foreground: #11100e;
+  --border: #d8cdb9;
+  --input: #d8cdb9;
+  --primary: #0f0e0c;
+  --primary-foreground: #ffffff;
+  --secondary: #ebe3d5;
+  --secondary-foreground: #11100e;
+  --accent: #ebe3d5;
+  --accent-foreground: #11100e;
+  --destructive: #a32e1f;
+  --destructive-foreground: #ffffff;
+  --ring: #11100e;
+  --radius: 0.875rem;
 }
 
-.dark {
-  --background: hsl(0, 0%, 9%);
-  --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(0, 0%, 15%);
-  --muted-foreground: hsl(0, 0%, 64%);
-  --popover: hsl(0, 0%, 9%);
-  --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(0, 0%, 9%);
-  --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(0, 0%, 15%);
-  --input: hsl(0, 0%, 15%);
-  --primary: hsl(0, 0%, 98%);
-  --primary-foreground: hsl(0, 0%, 9%);
-  --secondary: hsl(0, 0%, 15%);
-  --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(0, 0%, 15%);
-  --accent-foreground: hsl(0, 0%, 98%);
-  --destructive: hsl(0, 62.8%, 30.6%);
-  --destructive-foreground: hsl(0, 0%, 98%);
-  --ring: hsl(0, 0%, 83%);
-  --radius: 0.5rem;
-}
+@font-face { font-family: "JF Display"; src: url(/fonts/bricolage-display-latin.woff2) format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "JF Fallback"; src: local("Arial Narrow"), local("Roboto Condensed"), local("Arial"); size-adjust: 86%; ascent-override: 104%; descent-override: 26%; }
+@font-face { font-family: Inter; src: url(/fonts/inter-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Inter; src: url(/fonts/inter-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
 
 @layer base {
   * {
@@ -55,7 +36,7 @@
   }
 
   body {
-    @apply font-inter antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-background text-foreground;
   }
 
   html {
@@ -63,44 +44,26 @@
   }
 }
 
+/* v2: display headings use the condensed grotesk, sentence case */
+@layer base {
+  h1, h2, .font-serif { font-family: "JF Display", "JF Fallback", system-ui, sans-serif; font-weight: 640; letter-spacing: -0.01em; }
+}
+
+@layer base {
+  :where(a, button, input, textarea, [role="radio"], [role="checkbox"]):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+}
+
+/* v2 shared pieces for the ordering pages */
+@layer components {
+  .jf-icon { @apply grid h-10 w-10 flex-shrink-0 place-items-center rounded-full bg-foreground text-background; }
+  .jf-price { @apply font-serif tabular-nums leading-none; }
+}
+
+/* these override the base component classes, so they live in the utilities layer */
 @layer utilities {
-  .font-inter {
-    font-family: 'Inter', sans-serif;
-  }
-
-  .font-playfair {
-    font-family: 'Playfair Display', serif;
-  }
-
-  .accent-color {
-    color: var(--accent-color);
-  }
-
-  .bg-accent-color {
-    background-color: var(--accent-color);
-  }
-
-  .border-accent-color {
-    border-color: var(--accent-color);
-  }
-
-  .hover\:bg-accent-color:hover {
-    background-color: hsl(0, 0%, 15%);
-  }
-
-  .hover\:text-accent-color:hover {
-    color: var(--accent-color);
-  }
-
-  .text-accent-color {
-    color: var(--accent-color);
-  }
-
-  .ring-accent-color {
-    --tw-ring-color: var(--accent-color);
-  }
-
-  .focus\:ring-accent-color:focus {
-    --tw-ring-color: var(--accent-color);
-  }
+  .jf-card { @apply rounded-[22px] border-0 bg-white shadow-none; }
+  .jf-pill { @apply h-[54px] rounded-full px-7 text-base font-semibold; }
+  .jf-field { @apply h-12 rounded-[14px] bg-white text-base; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
 }

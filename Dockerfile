@@ -27,6 +27,8 @@ ENV NODE_ENV=production
 COPY --from=builder /app/dist ./dist
 # Copy root public folder (sitemap, robots, etc.)
 COPY --from=builder /app/public ./public
+# Restaurant configs, picked at runtime with SITE_CONFIG
+COPY --from=builder /app/sites ./sites
 # Also copy Vite-built public assets to merge both
 COPY --from=builder /app/dist/public ./public
 COPY --from=builder /app/node_modules ./node_modules

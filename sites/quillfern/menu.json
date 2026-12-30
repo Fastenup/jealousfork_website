@@ -1,0 +1,95 @@
+{
+ "items": [
+  {
+   "id": "q1",
+   "name": "Lemongrass Chicken Pho",
+   "price": 15,
+   "description": "Chicken broth, rice noodles, lemongrass chicken, scallion",
+   "category": "Pho"
+  },
+  {
+   "id": "q2",
+   "name": "Brisket Pho",
+   "price": 17,
+   "description": "Beef broth, sliced brisket, rice noodles, herb plate",
+   "category": "Pho"
+  },
+  {
+   "id": "q3",
+   "name": "Mushroom Garden Pho",
+   "price": 14.5,
+   "description": "Vegetable broth, king oyster mushroom, tofu, bok choy",
+   "category": "Pho"
+  },
+  {
+   "id": "q4",
+   "name": "Five Spice Pork Banh Mi",
+   "price": 12,
+   "description": "Pickled daikon and carrot, cucumber, cilantro, chili mayo",
+   "category": "Banh Mi"
+  },
+  {
+   "id": "q5",
+   "name": "Crispy Tofu Banh Mi",
+   "price": 11,
+   "description": "Pickled vegetables, cucumber, cilantro, vegan mayo",
+   "category": "Banh Mi"
+  },
+  {
+   "id": "q6",
+   "name": "Pork Belly Bao",
+   "price": 9,
+   "description": "Two buns with hoisin and pickled cucumber",
+   "category": "Small Plates"
+  },
+  {
+   "id": "q7",
+   "name": "Shrimp Summer Rolls",
+   "price": 8,
+   "description": "Rice paper, herbs, peanut sauce",
+   "category": "Small Plates"
+  },
+  {
+   "id": "q8",
+   "name": "Scallion Pancake",
+   "price": 7,
+   "description": "Crisp, with soy dipping sauce",
+   "category": "Small Plates"
+  },
+  {
+   "id": "q9",
+   "name": "Caramel Ginger Chicken Bowl",
+   "price": 15,
+   "description": "Jasmine rice, greens, pickles",
+   "category": "Rice Bowls"
+  },
+  {
+   "id": "q10",
+   "name": "Sesame Eggplant Bowl",
+   "price": 13,
+   "description": "Jasmine rice, greens, sesame",
+   "category": "Rice Bowls"
+  },
+  {
+   "id": "q11",
+   "name": "Vietnamese Iced Coffee",
+   "price": 5.5,
+   "description": "Dark roast over condensed milk",
+   "category": "Drinks"
+  },
+  {
+   "id": "q12",
+   "name": "Fresh Limeade",
+   "price": 4.5,
+   "description": "Lime, cane sugar, soda",
+   "category": "Drinks"
+  },
+  {
+   "id": "q13",
+   "name": "Jasmine Tea",
+   "price": 3,
+   "description": "",
+   "category": "Drinks"
+  }
+ ]
+}

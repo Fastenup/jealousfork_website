@@ -1151,27 +1151,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Serve sitemap.xml / robots.txt from whichever build path exists
-  app.get('/sitemap.xml', (req, res) => {
-    const candidates = [
-      path.join(process.cwd(), 'public', 'sitemap.xml'),
-      path.join(process.cwd(), 'dist', 'public', 'sitemap.xml'),
-    ];
-    const file = candidates.find((p) => existsSync(p));
-    if (!file) return res.status(404).json({ message: 'sitemap.xml not found' });
-    res.sendFile(file);
-  });
-
-  app.get('/robots.txt', (req, res) => {
-    const candidates = [
-      path.join(process.cwd(), 'public', 'robots.txt'),
-      path.join(process.cwd(), 'dist', 'public', 'robots.txt'),
-    ];
-    const file = candidates.find((p) => existsSync(p));
-    if (!file) return res.status(404).json({ message: 'robots.txt not found' });
-    res.sendFile(file);
-  });
-
-  // Menu items endpoint (comprehensive menu data for admin)
   app.get('/api/menu-items', async (req, res) => {
     try {
       // Get both local featured items and full Square menu

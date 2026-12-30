@@ -1,3 +1,4 @@
+import { KianPointsLine } from "@/components/KianPointsLine";
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,36 +17,35 @@ export default function ShoppingCart({ onCheckout }: ShoppingCartProps) {
   return (
     <Sheet open={state.isOpen} onOpenChange={setCartOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" className="relative">
+        <Button className="relative h-11 w-11 rounded-full p-0" aria-label={`Open cart, ${itemCount} items`}>
           <CartIcon className="h-4 w-4" />
           {itemCount > 0 && (
-            <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs">
+            <Badge className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center border-2 border-background bg-foreground p-0 text-xs text-background">
               {itemCount}
             </Badge>
           )}
         </Button>
       </SheetTrigger>
       
-      <SheetContent className="w-full sm:max-w-lg">
+      <SheetContent aria-describedby={undefined} className="flex h-[100dvh] w-full flex-col gap-0 p-4 sm:max-w-lg sm:rounded-l-[22px] sm:p-6 [&>button]:right-3 [&>button]:top-3 [&>button]:grid [&>button]:h-10 [&>button]:w-10 [&>button]:place-items-center [&>button]:rounded-full [&>button]:bg-muted [&>button]:opacity-100">
         <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
-            <CartIcon className="h-5 w-5" />
+          <SheetTitle className="pr-12 text-left font-serif text-3xl leading-none">
             Your Order ({itemCount} items)
           </SheetTitle>
         </SheetHeader>
         
-        <div className="flex flex-col h-[calc(100vh-120px)] mt-6">
+        <div className="mt-5 flex min-h-0 flex-1 flex-col">
           {state.items.length === 0 ? (
             <div className="flex-1 flex items-center justify-center text-center">
               <div>
-                <CartIcon className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-                <p className="text-gray-500">Your cart is empty</p>
-                <p className="text-sm text-gray-400 mt-2">Add some delicious items to get started!</p>
+                <span className="jf-icon mx-auto mb-4 h-16 w-16"><CartIcon className="h-6 w-6" /></span>
+                <p className="font-semibold text-foreground">Your cart is empty</p>
+                <p className="mt-2 text-sm text-muted-foreground">Add some delicious items to get started!</p>
               </div>
             </div>
           ) : (
             <>
-              <div className="flex-1 overflow-y-auto space-y-4 pb-4">
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pb-4">
                 {state.items.map((item) => {
                   // Calculate item total including modifier prices
                   const modifierTotal = (item.modifiers || []).reduce((sum, m) => sum + m.price, 0);
@@ -53,13 +53,13 @@ export default function ShoppingCart({ onCheckout }: ShoppingCartProps) {
                   const cartLineKey = item.cartLineId || String(item.id);
 
                   return (
-                    <Card key={cartLineKey} className="p-4">
-                      <div className="flex items-start gap-3">
-                        <div className="flex-1">
+                    <Card key={cartLineKey} className="jf-card p-4">
+                      <div className="flex flex-wrap items-start gap-3">
+                        <div className="min-w-[9rem] flex-1">
                           <h4 className="font-medium">{item.name}</h4>
                           {/* Show selected modifiers */}
                           {item.modifiers && item.modifiers.length > 0 && (
-                            <div className="text-xs text-gray-500 mt-1">
+                            <div className="mt-1 text-xs text-muted-foreground">
                               {item.modifiers.map(m => (
                                 <span key={m.id} className="block">
                                   + {m.name}{m.price > 0 ? ` ($${m.price.toFixed(2)})` : ''}
@@ -69,32 +69,34 @@ export default function ShoppingCart({ onCheckout }: ShoppingCartProps) {
                           )}
                           {/* Show special instructions */}
                           {item.specialInstructions && (
-                            <p className="text-xs text-gray-400 italic mt-1">
+                            <p className="mt-1 text-xs italic text-muted-foreground">
                               Note: {item.specialInstructions}
                             </p>
                           )}
-                          <p className="text-sm text-gray-500 mt-1">${itemUnitPrice.toFixed(2)} each</p>
+                          <p className="mt-1 text-sm text-muted-foreground">${itemUnitPrice.toFixed(2)} each</p>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="ml-auto flex items-center gap-1 rounded-full bg-muted p-1">
                           <Button
-                            variant="outline"
+                            variant="ghost"
                             size="sm"
+                            aria-label={`Decrease ${item.name}`}
                             onClick={() => updateQuantity(cartLineKey, item.quantity - 1)}
-                            className="h-8 w-8 p-0"
+                            className="h-9 w-9 rounded-full bg-white p-0"
                           >
                             <Minus className="h-3 w-3" />
                           </Button>
 
-                          <span className="w-8 text-center text-sm font-medium">
+                          <span className="w-7 text-center text-sm font-medium">
                             {item.quantity}
                           </span>
 
                           <Button
-                            variant="outline"
+                            variant="ghost"
                             size="sm"
+                            aria-label={`Increase ${item.name}`}
                             onClick={() => updateQuantity(cartLineKey, item.quantity + 1)}
-                            className="h-8 w-8 p-0"
+                            className="h-9 w-9 rounded-full bg-white p-0"
                           >
                             <Plus className="h-3 w-3" />
                           </Button>
@@ -103,25 +105,26 @@ export default function ShoppingCart({ onCheckout }: ShoppingCartProps) {
                             variant="ghost"
                             size="sm"
                             onClick={() => removeItem(cartLineKey)}
-                            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                            aria-label={`Remove ${item.name}`}
+                            className="h-9 w-9 rounded-full p-0 text-foreground hover:bg-foreground hover:text-background"
                           >
                             <Trash2 className="h-3 w-3" />
                           </Button>
                         </div>
                       </div>
 
-                      <div className="flex justify-between items-center mt-3 pt-3 border-t">
-                        <span className="text-sm text-gray-600">Subtotal:</span>
-                        <span className="font-medium">${(itemUnitPrice * item.quantity).toFixed(2)}</span>
+                      <div className="mt-3 flex items-center justify-between border-t pt-3">
+                        <span className="text-sm text-muted-foreground">Subtotal:</span>
+                        <span className="jf-price text-xl">${(itemUnitPrice * item.quantity).toFixed(2)}</span>
                       </div>
                     </Card>
                   );
                 })}
               </div>
               
-              <CompleteYourMeal className="mb-3 flex-shrink-0 max-h-48 overflow-y-auto" limit={3} />
+              <CompleteYourMeal className="mb-3 max-h-[24vh] flex-shrink-0 overflow-y-auto" limit={3} />
 
-              <div className="flex-shrink-0 border-t pt-4 space-y-2 bg-white">
+              <div className="flex-shrink-0 space-y-2 border-t pt-3">
                 <div className="flex justify-between text-sm">
                   <span>Subtotal:</span>
                   <span>${state.subtotal.toFixed(2)}</span>
@@ -139,13 +142,14 @@ export default function ShoppingCart({ onCheckout }: ShoppingCartProps) {
                   </div>
                 )}
                 
-                <div className="flex justify-between font-semibold text-lg border-t pt-2">
+                <div className="flex items-baseline justify-between border-t pt-2 text-lg font-semibold">
                   <span>Total:</span>
-                  <span>${state.total.toFixed(2)}</span>
+                  <span className="jf-price text-3xl">${state.total.toFixed(2)}</span>
                 </div>
+                  <KianPointsLine context="cart" />
                 
                 <Button 
-                  className="w-full mt-4" 
+                  className="jf-pill mt-3 w-full"
                   size="lg"
                   onClick={() => {
                     setCartOpen(false);

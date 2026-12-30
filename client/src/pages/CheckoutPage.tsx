@@ -1,3 +1,4 @@
+import { KianPointsLine } from "@/components/KianPointsLine";
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useCart } from '@/contexts/CartContext';
 import { useLocation } from 'wouter';
@@ -61,7 +62,7 @@ export default function CheckoutPage() {
   // Square credentials - loaded from environment variables
   const SQUARE_APPLICATION_ID = import.meta.env.VITE_SQUARE_APPLICATION_ID || '';
   const SQUARE_LOCATION_ID = import.meta.env.VITE_SQUARE_LOCATION_ID || '';
-  const fulfillmentEstimate = orderType === 'pickup' ? 'Pickup ready in 15–20 minutes' : 'Delivery usually arrives in 45–60 minutes';
+  const fulfillmentEstimate = orderType === 'pickup' ? 'Pickup ready in 15 to 20 minutes' : 'Delivery usually arrives in 45 to 60 minutes';
   const currentStep = showPayment ? 2 : 1;
   
 
@@ -81,7 +82,7 @@ export default function CheckoutPage() {
       setIsLoading(false);
       if (cartState.items.length === 0 && !hasRedirected.current) {
         hasRedirected.current = true;
-        setLocation('/full-menu');
+        setLocation('/order');
       }
     }, 100);
 
@@ -233,13 +234,13 @@ export default function CheckoutPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background">
         <Navigation />
         <div className="container mx-auto px-4 py-8 pt-24">
           <div className="flex items-center justify-center">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto mb-4"></div>
-              <p className="text-gray-600">Loading checkout...</p>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-foreground mx-auto mb-4"></div>
+              <p className="text-muted-foreground">Loading checkout...</p>
             </div>
           </div>
         </div>
@@ -252,60 +253,54 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <SEOHead 
-        title="Checkout - Jealous Fork"
-        description="Complete your order for delivery or pickup from Jealous Fork"
-        canonical="https://www.jealousfork.com/checkout"
-        noIndex
-      />
+    <div className="min-h-screen bg-background">
+      <SEOHead title="Checkout | Jealous Fork" />
       
       <Navigation />
       
-      <div className="container mx-auto px-4 py-8 pt-24">
+      <main className="mx-auto max-w-[1240px] px-3 pb-12 pt-[92px] sm:px-6 sm:pt-[108px]">
         <div className="mb-6">
           <Button
-            variant="ghost"
-            onClick={() => setLocation('/full-menu')}
-            className="mb-4"
+            variant="secondary"
+            onClick={() => setLocation('/order')}
+            className="mb-5 h-11 rounded-full px-5 font-semibold"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Menu
           </Button>
-          <h1 className="text-3xl font-bold">Checkout</h1>
-          <p className="text-gray-600 mt-2">{fulfillmentEstimate}. Secure checkout with order confirmation by email.</p>
-          <div className="mt-5 grid grid-cols-3 gap-2 text-sm">
+          <h1 className="text-[clamp(3.3rem,12vw,7rem)] leading-[0.9]">Checkout</h1>
+          <p className="mt-3 max-w-[52ch] text-muted-foreground">{fulfillmentEstimate}. Secure checkout with order confirmation by email.</p>
+          <ol className="mt-6 grid max-w-xl grid-cols-3 gap-1 rounded-full bg-muted p-1.5 text-[0.8rem] sm:text-sm">
             {[
               { step: 1, label: 'Info' },
               { step: 2, label: 'Payment' },
               { step: 3, label: 'Confirmation' },
             ].map((item) => (
-              <div
+              <li
                 key={item.step}
-                className={`rounded-full px-3 py-2 text-center font-medium ${
-                  item.step <= currentStep
-                    ? 'bg-gray-900 text-white'
-                    : 'bg-white text-gray-500 border border-gray-200'
+                aria-current={item.step === currentStep ? 'step' : undefined}
+                className={`whitespace-nowrap rounded-full px-1 py-2.5 text-center font-semibold ${
+                  item.step <= currentStep ? 'bg-foreground text-background' : 'text-muted-foreground'
                 }`}
               >
                 {item.step}. {item.label}
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
 
         {onlineOrderingStatus && !onlineOrderingStatus.acceptingOrders && (
-          <Card className="mb-6 border-red-200 bg-red-50">
-            <CardContent className="pt-6">
+          <Card role="status" className="mb-4 rounded-[22px] border-0 bg-foreground text-[#efe6d6] shadow-none" data-testid="closed-notice">
+            <CardContent className="p-5 sm:p-6">
               <div className="flex items-start gap-3">
-                <AlertTriangle className="h-5 w-5 text-red-600 mt-0.5" />
+                <span className="jf-icon bg-[#efe6d6] text-foreground"><AlertTriangle className="h-5 w-5" /></span>
                 <div>
-                  <p className="font-semibold text-red-900">Online ordering is closed today</p>
-                  <p className="text-sm text-red-800 mt-1">
+                  <p className="font-serif text-2xl leading-none text-white sm:text-3xl">Online ordering is closed today</p>
+                  <p className="mt-2 text-sm sm:text-base">
                     {onlineOrderingStatus.reason || 'Online ordering is closed today. Please call the restaurant if you need help.'}
                   </p>
                   {onlineOrderingStatus.pausedUntil && (
-                    <p className="text-xs text-red-700 mt-2">Paused until {new Date(onlineOrderingStatus.pausedUntil).toLocaleString()}</p>
+                    <p className="mt-2 text-xs text-[#b9ae9b]">Paused until {new Date(onlineOrderingStatus.pausedUntil).toLocaleString()}</p>
                   )}
                 </div>
               </div>
@@ -313,62 +308,62 @@ export default function CheckoutPage() {
           </Card>
         )}
 
-        <div className="grid sm:grid-cols-3 gap-3 mb-6">
-          <div className="bg-white border rounded-xl p-4 flex items-start gap-3">
-            <Clock className="h-5 w-5 text-green-600 mt-0.5" />
+        <div className="mb-6 grid gap-2 sm:grid-cols-3 sm:gap-3">
+          <div className="flex items-center gap-3 rounded-[22px] bg-white p-4">
+            <span className="jf-icon"><Clock className="h-4 w-4" /></span>
             <div>
-              <p className="font-semibold text-gray-900">Fast fulfillment</p>
-              <p className="text-sm text-gray-600">{fulfillmentEstimate}</p>
+              <p className="font-semibold text-foreground">Fast fulfillment</p>
+              <p className="text-sm text-muted-foreground">{fulfillmentEstimate}</p>
             </div>
           </div>
-          <div className="bg-white border rounded-xl p-4 flex items-start gap-3">
-            <ShieldCheck className="h-5 w-5 text-green-600 mt-0.5" />
+          <div className="flex items-center gap-3 rounded-[22px] bg-white p-4">
+            <span className="jf-icon"><ShieldCheck className="h-4 w-4" /></span>
             <div>
-              <p className="font-semibold text-gray-900">Secure payment</p>
-              <p className="text-sm text-gray-600">Card details are protected by Square.</p>
+              <p className="font-semibold text-foreground">Secure payment</p>
+              <p className="text-sm text-muted-foreground">Card details are protected by Square.</p>
             </div>
           </div>
-          <div className="bg-white border rounded-xl p-4 flex items-start gap-3">
-            <Phone className="h-5 w-5 text-green-600 mt-0.5" />
+          <div className="flex items-center gap-3 rounded-[22px] bg-white p-4">
+            <span className="jf-icon"><Phone className="h-4 w-4" /></span>
             <div>
-              <p className="font-semibold text-gray-900">Need help?</p>
-              <p className="text-sm text-gray-600">Call (305) 699-1430.</p>
+              <p className="font-semibold text-foreground">Need help?</p>
+              <p className="text-sm text-muted-foreground">Call (305) 699-1430.</p>
             </div>
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
           {/* Order Details */}
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-4">
             {!showPayment ? (
               <>
                 {/* Order Type Selection */}
-                <Card>
+                <Card className="jf-card">
                   <CardHeader>
-                    <CardTitle>Order Type</CardTitle>
+                    <CardTitle className="font-serif text-3xl leading-none">Order Type</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <RadioGroup value={orderType} onValueChange={(value: 'pickup' | 'delivery') => setOrderType(value)}>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="pickup" id="pickup" />
-                        <Label htmlFor="pickup" className="flex items-center gap-2 cursor-pointer">
-                          <MapPin className="h-4 w-4" />
+                    <RadioGroup aria-label="Order type" className="gap-2" value={orderType} onValueChange={(value: 'pickup' | 'delivery') => setOrderType(value)}>
+                      <div className="flex min-h-[56px] items-center gap-3 rounded-full bg-muted px-5 has-[[data-state=checked]]:bg-foreground has-[[data-state=checked]]:text-background">
+                        <RadioGroupItem className="border-current text-current" value="pickup" id="pickup" />
+                        <Label htmlFor="pickup" className="flex flex-1 cursor-pointer items-center gap-2 py-3 leading-snug">
+                          <MapPin className="h-4 w-4 flex-shrink-0" />
                           Pickup (Ready in 15-20 minutes)
                         </Label>
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="delivery" id="delivery" />
-                        <Label htmlFor="delivery" className="flex items-center gap-2 cursor-pointer">
-                          <Clock className="h-4 w-4" />
+                      <div className="flex min-h-[56px] items-center gap-3 rounded-full bg-muted px-5 has-[[data-state=checked]]:bg-foreground has-[[data-state=checked]]:text-background">
+                        <RadioGroupItem className="border-current text-current" value="delivery" id="delivery" />
+                        <Label htmlFor="delivery" className="flex flex-1 cursor-pointer items-center gap-2 py-3 leading-snug">
+                          <Clock className="h-4 w-4 flex-shrink-0" />
                           Delivery (45-60 minutes) - $4.99 fee
                         </Label>
                       </div>
                     </RadioGroup>
                     
                     {orderType === 'pickup' && (
-                      <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                        <h4 className="font-medium mb-2">Pickup Location:</h4>
-                        <p className="text-sm text-gray-600">
+                      <div className="mt-4 rounded-2xl bg-background p-4">
+                        <h4 className="mb-2 font-semibold">Pickup Location:</h4>
+                        <p className="text-sm text-muted-foreground">
                           14417 SW 42nd St<br />
                           Miami, FL 33175<br />
                           (305) 699-1430
@@ -379,14 +374,16 @@ export default function CheckoutPage() {
                 </Card>
 
                 {/* Customer Information */}
-                <Card>
+                <Card className="jf-card">
                   <CardHeader>
-                    <CardTitle>Customer Information</CardTitle>
+                    <CardTitle className="font-serif text-3xl leading-none">Customer Information</CardTitle>
+                    <p className="text-sm text-muted-foreground">Name, email and phone are required.</p>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div>
-                      <Label htmlFor="name">Full Name *</Label>
+                      <Label htmlFor="name">Full Name</Label>
                       <Input
+                        className="jf-field"
                         id="name"
                         value={customerInfo.name}
                         onChange={(e) => setCustomerInfo(prev => ({ ...prev, name: e.target.value }))}
@@ -395,8 +392,9 @@ export default function CheckoutPage() {
                     </div>
                     
                     <div>
-                      <Label htmlFor="email">Email Address *</Label>
+                      <Label htmlFor="email">Email Address</Label>
                       <Input
+                        className="jf-field"
                         id="email"
                         type="email"
                         value={customerInfo.email}
@@ -406,8 +404,9 @@ export default function CheckoutPage() {
                     </div>
                     
                     <div>
-                      <Label htmlFor="phone">Phone Number *</Label>
+                      <Label htmlFor="phone">Phone Number</Label>
                       <Input
+                        className="jf-field"
                         id="phone"
                         type="tel"
                         value={customerInfo.phone}
@@ -420,14 +419,16 @@ export default function CheckoutPage() {
 
                 {/* Delivery Information */}
                 {orderType === 'delivery' && (
-                  <Card>
+                  <Card className="jf-card">
                     <CardHeader>
-                      <CardTitle>Delivery Information</CardTitle>
+                      <CardTitle className="font-serif text-3xl leading-none">Delivery Information</CardTitle>
+                      <p className="text-sm text-muted-foreground">Street address and zip code are required.</p>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div>
-                        <Label htmlFor="address">Street Address *</Label>
+                        <Label htmlFor="address">Street Address</Label>
                         <Input
+                          className="jf-field"
                           id="address"
                           value={deliveryInfo.address}
                           onChange={(e) => setDeliveryInfo(prev => ({ ...prev, address: e.target.value }))}
@@ -439,14 +440,16 @@ export default function CheckoutPage() {
                         <div>
                           <Label htmlFor="city">City</Label>
                           <Input
+                            className="jf-field"
                             id="city"
                             value={deliveryInfo.city}
                             onChange={(e) => setDeliveryInfo(prev => ({ ...prev, city: e.target.value }))}
                           />
                         </div>
                         <div>
-                          <Label htmlFor="zipCode">Zip Code *</Label>
+                          <Label htmlFor="zipCode">Zip Code</Label>
                           <Input
+                            className="jf-field"
                             id="zipCode"
                             value={deliveryInfo.zipCode}
                             onChange={(e) => setDeliveryInfo(prev => ({ ...prev, zipCode: e.target.value }))}
@@ -458,6 +461,7 @@ export default function CheckoutPage() {
                       <div>
                         <Label htmlFor="deliveryNotes">Delivery Notes (Optional)</Label>
                         <Textarea
+                          className="rounded-[14px] text-base"
                           id="deliveryNotes"
                           value={deliveryInfo.deliveryNotes}
                           onChange={(e) => setDeliveryInfo(prev => ({ ...prev, deliveryNotes: e.target.value }))}
@@ -470,25 +474,27 @@ export default function CheckoutPage() {
                 )}
 
                 {/* Order Notes (for both pickup and delivery) */}
-                <Card>
+                <Card className="jf-card">
                   <CardHeader>
-                    <CardTitle>Order Notes (Optional)</CardTitle>
+                    <CardTitle className="font-serif text-3xl leading-none">Order Notes (Optional)</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <Textarea
+                      aria-label="Order notes"
+                      className="rounded-[14px] text-base"
                       value={orderNotes}
                       onChange={(e) => setOrderNotes(e.target.value)}
                       placeholder="Any special requests for your order..."
                       rows={3}
                       maxLength={500}
                     />
-                    <p className="text-xs text-gray-400 mt-1">{orderNotes.length}/500</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{orderNotes.length}/500</p>
                   </CardContent>
                 </Card>
 
                 <Button
                   onClick={handleContinueToPayment}
-                  className="w-full"
+                  className="jf-pill w-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
                   size="lg"
                   disabled={isCheckingOrderingStatus || !!(onlineOrderingStatus && !onlineOrderingStatus.acceptingOrders)}
                 >
@@ -496,15 +502,15 @@ export default function CheckoutPage() {
                 </Button>
               </>
             ) : (
-              <Card>
+              <Card className="jf-card">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+                  <CardTitle className="flex items-center gap-2 font-serif text-3xl leading-none">
                     <CreditCard className="h-5 w-5" />
                     Payment Information
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="rounded-xl bg-green-50 border border-green-100 p-4 text-sm text-green-900">
+                  <div className="rounded-2xl bg-muted p-4 text-sm text-foreground">
                     <div className="flex items-start gap-2">
                       <ShieldCheck className="h-5 w-5 mt-0.5" />
                       <div>
@@ -513,6 +519,7 @@ export default function CheckoutPage() {
                       </div>
                     </div>
                   </div>
+                  <div className="[&_button]:h-[54px] [&_button]:rounded-full [&_.rounded-lg]:rounded-[22px]">
                   <SquarePaymentBasic
                     amount={cartState.total}
                     onPaymentSuccess={handlePaymentSuccess}
@@ -522,16 +529,17 @@ export default function CheckoutPage() {
                     customerInfo={customerInfo}
                     deliveryInfo={orderType === 'delivery' ? deliveryInfo : undefined}
                   />
+                  </div>
                 </CardContent>
               </Card>
             )}
           </div>
 
           {/* Order Summary */}
-          <div>
-            <Card className="sticky top-24">
+          <div className="min-w-0">
+            <Card className="jf-card lg:sticky lg:top-24">
               <CardHeader>
-                <CardTitle>Order Summary</CardTitle>
+                <CardTitle className="font-serif text-3xl leading-none">Order Summary</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {cartState.items.map((item) => {
@@ -540,12 +548,12 @@ export default function CheckoutPage() {
                   const cartLineKey = item.cartLineId || String(item.id);
 
                   return (
-                    <div key={cartLineKey} className="flex justify-between items-start">
+                    <div key={cartLineKey} className="flex items-start justify-between gap-3">
                       <div className="flex-1">
-                        <h4 className="font-medium">{item.name}</h4>
+                        <h3 className="font-semibold leading-snug">{item.name}</h3>
                         {/* Show modifiers */}
                         {item.modifiers && item.modifiers.length > 0 && (
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-muted-foreground">
                             {item.modifiers.map(m => (
                               <span key={m.id} className="block">
                                 + {formatModifierName(m.name)}{m.price > 0 ? ` ($${m.price.toFixed(2)})` : ''}
@@ -555,15 +563,15 @@ export default function CheckoutPage() {
                         )}
                         {/* Show special instructions */}
                         {item.specialInstructions && (
-                          <p className="text-xs text-gray-400 italic">
+                          <p className="text-xs italic text-muted-foreground">
                             Note: {item.specialInstructions}
                           </p>
                         )}
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-muted-foreground">
                           ${itemUnitPrice.toFixed(2)} × {item.quantity}
                         </p>
                       </div>
-                      <span className="font-medium">
+                      <span className="jf-price text-xl">
                         ${(itemUnitPrice * item.quantity).toFixed(2)}
                       </span>
                     </div>
@@ -573,8 +581,8 @@ export default function CheckoutPage() {
                 {!showPayment && <CompleteYourMeal limit={3} />}
 
                 <div className="border-t pt-4 space-y-2">
-                  <div className="rounded-xl bg-gray-50 p-3 text-sm text-gray-700 flex items-start gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5" />
+                  <div className="flex items-start gap-2 rounded-2xl bg-background p-3 text-sm text-foreground">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0" />
                     <span>{fulfillmentEstimate}. You’ll receive order confirmation after payment.</span>
                   </div>
                   <div className="flex justify-between">
@@ -594,16 +602,17 @@ export default function CheckoutPage() {
                     </div>
                   )}
                   
-                  <div className="flex justify-between font-bold text-lg border-t pt-2">
+                  <div className="flex items-baseline justify-between border-t pt-3 text-lg font-semibold">
                     <span>Total:</span>
-                    <span>${cartState.total.toFixed(2)}</span>
+                    <span className="jf-price text-4xl">${cartState.total.toFixed(2)}</span>
                   </div>
+                  <KianPointsLine context="checkout" />
                 </div>
               </CardContent>
             </Card>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

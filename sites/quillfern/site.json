@@ -1,0 +1,923 @@
+{
+  "slug": "quillfern",
+  "demo": {
+    "label": "Template demo. Fictional restaurant."
+  },
+  "updated": "2026-12-29",
+  "name": "Quillfern Noodle House",
+  "origin": "https://quillfern.example.com",
+  "timezone": "America/New_York",
+  "order": {
+    "builtin": false,
+    "url": "https://example.com/order",
+    "label": "Order online"
+  },
+  "seo": {
+    "description": "A fictional Vietnamese noodle house in Tampa, used to demonstrate the Kian Sites template.",
+    "servesCuisine": [
+      "Vietnamese",
+      "Noodles"
+    ],
+    "priceRange": "$$",
+    "images": [
+      "/img/quillfern/og.jpg"
+    ],
+    "ogImage": "/img/quillfern/og.jpg",
+    "llmsSummary": "Fictional Vietnamese noodle house in Tampa, Florida. A template demo, not a real business.",
+    "llmsPages": [
+      [
+        "/full-menu",
+        "Menu and prices"
+      ],
+      [
+        "/pho-tampa",
+        "Pho"
+      ],
+      [
+        "/banh-mi-tampa",
+        "Banh mi"
+      ],
+      [
+        "/vegetarian-tampa",
+        "Vegetarian"
+      ],
+      [
+        "/visit",
+        "Hours and location"
+      ],
+      [
+        "/about",
+        "Story"
+      ],
+      [
+        "/faq",
+        "Questions"
+      ]
+    ]
+  },
+  "theme": {
+    "colors": {
+      "ink": "#0e2f2b",
+      "paper": "#f3f7f2",
+      "oat": "#dcebe1",
+      "oat2": "#b9d8c8",
+      "cream": "#f4efe0",
+      "white": "#ffffff",
+      "mute": "#48625c",
+      "dmute": "#a3c0b5",
+      "shade": "#051a17"
+    },
+    "radius": "6px",
+    "radiusSmall": "4px",
+    "fonts": {
+      "display": {
+        "family": "QF Display",
+        "src": "/fonts/dm-serif-display-latin.woff2",
+        "weight": "400 700",
+        "preload": true
+      },
+      "fallback": {
+        "family": "QF Fallback",
+        "local": [
+          "Georgia",
+          "Times New Roman"
+        ],
+        "sizeAdjust": "96%",
+        "ascent": "100%",
+        "descent": "30%"
+      },
+      "body": {
+        "family": "DM Sans",
+        "faces": [
+          {
+            "weight": "400",
+            "src": "/fonts/dm-sans-latin-400.woff2"
+          },
+          {
+            "weight": "600",
+            "src": "/fonts/dm-sans-latin-600.woff2"
+          }
+        ]
+      }
+    }
+  },
+  "logo": {
+    "dark": "/img/quillfern/logo-dark.webp",
+    "light": "/img/quillfern/logo-light.webp",
+    "w": 300,
+    "h": 300,
+    "height": 48,
+    "footerHeight": 96
+  },
+  "photoBase": "/img/quillfern",
+  "photos": {
+    "band": {
+      "alt": "Placeholder art for the kitchen",
+      "widths": [
+        480,
+        720,
+        1080,
+        1440,
+        1920
+      ],
+      "w": 1920,
+      "h": 1080
+    },
+    "banhmi": {
+      "alt": "Placeholder art for a banh mi",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "bao": {
+      "alt": "Placeholder art for bao buns",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "bowl": {
+      "alt": "Placeholder art for a rice bowl",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "brisket": {
+      "alt": "Placeholder art for brisket pho",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "broth": {
+      "alt": "Placeholder art for the broth pot",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "coffee": {
+      "alt": "Placeholder art for iced coffee",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "counter": {
+      "alt": "Placeholder art for the noodle counter",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1350
+    },
+    "greenpho": {
+      "alt": "Placeholder art for mushroom pho",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "herbs": {
+      "alt": "Placeholder art for a herb plate",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "herotall": {
+      "alt": "Placeholder art for a bowl of pho",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1800
+    },
+    "herowide": {
+      "alt": "Placeholder art for a bowl of pho",
+      "widths": [
+        480,
+        720,
+        1080,
+        1440,
+        1920
+      ],
+      "w": 1920,
+      "h": 1200
+    },
+    "pho": {
+      "alt": "Placeholder art for chicken pho",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "rolls": {
+      "alt": "Placeholder art for summer rolls",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 1080
+    },
+    "room": {
+      "alt": "Placeholder art for the dining room",
+      "widths": [
+        240,
+        480,
+        720,
+        1080
+      ],
+      "w": 1080,
+      "h": 720
+    }
+  },
+  "menu": {
+    "source": "file",
+    "file": "menu.json",
+    "sections": {
+      "pho": "Pho",
+      "banh mi": "Banh Mi",
+      "small plates": "Small Plates",
+      "rice bowls": "Rice Bowls",
+      "drinks": "Drinks"
+    },
+    "photoByDish": {
+      "lemongrass chicken pho": "pho",
+      "brisket pho": "brisket",
+      "mushroom garden pho": "greenpho",
+      "five spice pork banh mi": "banhmi",
+      "crispy tofu banh mi": "herbs",
+      "pork belly bao": "bao",
+      "shrimp summer rolls": "rolls",
+      "caramel ginger chicken bowl": "bowl",
+      "vietnamese iced coffee": "coffee"
+    }
+  },
+  "sets": {
+    "pho": {
+      "section": "pho"
+    },
+    "banhmi": {
+      "section": "banh mi"
+    },
+    "plates": {
+      "section": "small plates"
+    },
+    "drinks": {
+      "section": "drinks"
+    },
+    "veg": {
+      "names": [
+        "mushroom garden pho",
+        "crispy tofu banh mi",
+        "sesame eggplant bowl"
+      ]
+    }
+  },
+  "kian": {
+    "slug": "linden",
+    "flow": "reserve"
+  },
+  "sections": {
+    "hero": true,
+    "statement": true,
+    "marquee": true,
+    "featured": true,
+    "index": true,
+    "story": true,
+    "award": false,
+    "reviews": false,
+    "visit": true,
+    "faq": true,
+    "about": true,
+    "gallery": true,
+    "areas": false,
+    "order": true,
+    "kian": true,
+    "poweredBy": true
+  },
+  "nav": {
+    "main": [
+      [
+        "/full-menu",
+        "Menu"
+      ],
+      [
+        "/pho-tampa",
+        "Pho"
+      ],
+      [
+        "/banh-mi-tampa",
+        "Banh mi"
+      ],
+      [
+        "/about",
+        "Story"
+      ],
+      [
+        "/visit",
+        "Visit"
+      ]
+    ],
+    "sheet": [
+      [
+        "/full-menu",
+        "Full menu"
+      ],
+      [
+        "/pho-tampa",
+        "Pho"
+      ],
+      [
+        "/banh-mi-tampa",
+        "Banh mi"
+      ],
+      [
+        "/vegetarian-tampa",
+        "Vegetarian"
+      ],
+      [
+        "/about",
+        "Our story"
+      ],
+      [
+        "/visit",
+        "Hours and location"
+      ],
+      [
+        "/faq",
+        "Questions"
+      ]
+    ],
+    "more": [
+      [
+        "/pho-tampa",
+        "Pho"
+      ],
+      [
+        "/banh-mi-tampa",
+        "Banh mi"
+      ],
+      [
+        "/vegetarian-tampa",
+        "Vegetarian"
+      ],
+      [
+        "/full-menu",
+        "Full menu"
+      ]
+    ],
+    "eat": [
+      [
+        "/full-menu",
+        "Full menu"
+      ],
+      [
+        "/pho-tampa",
+        "Pho"
+      ],
+      [
+        "/banh-mi-tampa",
+        "Banh mi"
+      ],
+      [
+        "/vegetarian-tampa",
+        "Vegetarian"
+      ]
+    ],
+    "visit": [
+      [
+        "/visit",
+        "Hours and location"
+      ],
+      [
+        "/about",
+        "Our story"
+      ],
+      [
+        "/gallery",
+        "Pictures"
+      ],
+      [
+        "/faq",
+        "Questions"
+      ]
+    ]
+  },
+  "footer": {
+    "cta": "Noodles, <span>six days a week.</span>"
+  },
+  "home": {
+    "title": "Quillfern Noodle House | Pho and Banh Mi in Tampa",
+    "description": "Pho, banh mi, bao and rice bowls at {address}. Menu with prices and hours. A fictional template demo.",
+    "h1": "Slow broth, <em>fresh herbs</em>",
+    "lead": "Pho, banh mi and rice bowls in Tampa. A fictional restaurant that shows the Kian Sites template.",
+    "heroTall": "herotall",
+    "heroWide": "herowide",
+    "statement": "A noodle house {pic:herbs} for long lunches and late bowls. <span>Broth, noodles {pic:pho} herbs and pickles, six days a week.</span>",
+    "marquee": {
+      "set": "pho",
+      "strip": " pho"
+    },
+    "featured": {
+      "eyebrow": "From the pot",
+      "h2": "The bowls",
+      "lead": "Three broths[[, {range:pho}]].",
+      "button": [
+        "/pho-tampa",
+        "All pho"
+      ],
+      "dishes": [
+        "lemongrass chicken pho",
+        "brisket pho",
+        "mushroom garden pho",
+        "pork belly bao"
+      ]
+    },
+    "index": {
+      "eyebrow": "Beyond the bowl",
+      "h2": "Buns, rolls <em>and bread</em>",
+      "rows": [
+        {
+          "href": "/pho-tampa",
+          "title": "Pho",
+          "photo": "pho",
+          "text": "Chicken, brisket or mushroom broth."
+        },
+        {
+          "href": "/banh-mi-tampa",
+          "title": "Banh mi",
+          "photo": "banhmi",
+          "text": [
+            "From {price:crispy tofu banh mi}.",
+            "Pork or crispy tofu."
+          ]
+        },
+        {
+          "href": "/vegetarian-tampa",
+          "title": "Vegetarian",
+          "photo": "herbs",
+          "text": "Mushroom pho, tofu banh mi and eggplant."
+        }
+      ]
+    },
+    "story": {
+      "photo": "band",
+      "eyebrow": "Our story",
+      "h2": "It starts with <em>the pot</em>",
+      "text": "Quillfern is invented. This block is where a real owner tells how the kitchen began.",
+      "button": [
+        "/about",
+        "Read the story"
+      ]
+    }
+  },
+  "visit": {
+    "title": "Hours and Location | Quillfern Noodle House Tampa",
+    "description": "{address}. {hours}. Phone {phone}.",
+    "heading": "Find the green door in Tampa",
+    "lead": "{address}. Order at the counter or from your table.",
+    "photo": "counter",
+    "faqTitle": "Before you come",
+    "faqs": [
+      {
+        "q": "When is Quillfern open?",
+        "a": "{hours}."
+      },
+      {
+        "q": "Where is Quillfern?",
+        "a": "{address}. This is a fictional address for a template demo."
+      }
+    ]
+  },
+  "fullMenu": {
+    "title": "Menu and Prices | Quillfern Noodle House, Tampa",
+    "description": "The full Quillfern menu with prices: pho, banh mi, small plates, rice bowls and drinks.",
+    "h1": "Menu and prices",
+    "lead": "Demo prices from a static menu file, in US dollars before tax.",
+    "schemaName": "Quillfern Noodle House menu"
+  },
+  "about": {
+    "crumb": "Our story",
+    "title": "Our Story | Quillfern Noodle House",
+    "description": "The invented story behind a fictional Tampa noodle house used as a template demo.",
+    "h1": "A story <em>to be written</em>",
+    "lead": "Quillfern is fictional. A real restaurant puts its own story and photos here.",
+    "photo": "counter",
+    "stripExtra": [
+      "broth",
+      "herbs",
+      "room"
+    ],
+    "chapters": [
+      {
+        "eyebrow": "Chapter one",
+        "h2": "First, <em>the pot</em>",
+        "text": "Placeholder chapter for the owner's own words.",
+        "photo": "broth",
+        "tone": "oat"
+      },
+      {
+        "eyebrow": "Chapter two",
+        "h2": "Then, <em>a counter</em>",
+        "text": "Placeholder chapter for the owner's own words.",
+        "photo": "room",
+        "flip": true,
+        "wide": true,
+        "actions": true
+      }
+    ]
+  },
+  "faq": {
+    "title": "Questions and Answers | Quillfern Noodle House",
+    "description": "Hours, location and ordering at Quillfern, a fictional template demo in Tampa.",
+    "h1": "Questions, <em>answered</em>",
+    "lead": "Hours, ordering and allergies.",
+    "faqs": [
+      {
+        "q": "When is Quillfern open?",
+        "a": "{hours}."
+      },
+      {
+        "q": "Where is Quillfern?",
+        "a": "{address}. This is a fictional address for a template demo."
+      },
+      {
+        "q": "Can I order online?",
+        "a": "The order button goes to the address set in the site config. This demo takes no real orders."
+      },
+      {
+        "q": "Do you have iced coffee?",
+        "a": [
+          "Yes, {price:vietnamese iced coffee}.",
+          "See the menu."
+        ]
+      }
+    ]
+  },
+  "gallery": {
+    "crumb": "Pictures",
+    "title": "Pictures | Quillfern Noodle House",
+    "description": "Placeholder art for the Kian Sites template demo.",
+    "lead": "Colour block placeholders. A real site shows 10 to 20 of the restaurant's own photos.",
+    "photos": [
+      "pho",
+      "banhmi",
+      "bao",
+      "coffee",
+      "bowl",
+      "rolls",
+      "broth",
+      "greenpho",
+      "brisket",
+      "herbs",
+      "room",
+      "counter"
+    ]
+  },
+  "areas": {
+    "names": [],
+    "routes": {},
+    "title": "",
+    "description": "",
+    "h1": "",
+    "faqQuestion": "",
+    "fallbackLead": "",
+    "photo": "pho",
+    "tableCaption": "",
+    "dishes": []
+  },
+  "notFound": {
+    "h1": "That page is not <em>on the menu</em>",
+    "lead": "Try the menu."
+  },
+  "locations": [
+    {
+      "slug": "downtown",
+      "area": "Downtown",
+      "address": {
+        "street": "100 Fictional Way",
+        "city": "Tampa",
+        "region": "FL",
+        "zip": "33602"
+      },
+      "geo": {
+        "lat": 27.9506,
+        "lng": -82.4572
+      },
+      "phone": "+1-813-555-0142",
+      "phoneDisplay": "(813) 555-0142",
+      "hours": [
+        {
+          "dayOfWeek": "Monday",
+          "opens": "11:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Tuesday",
+          "opens": null,
+          "closes": null,
+          "isClosed": true
+        },
+        {
+          "dayOfWeek": "Wednesday",
+          "opens": "11:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Thursday",
+          "opens": "11:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Friday",
+          "opens": "11:00",
+          "closes": "22:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Saturday",
+          "opens": "11:00",
+          "closes": "22:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Sunday",
+          "opens": "12:00",
+          "closes": "20:00",
+          "isClosed": false
+        }
+      ],
+      "maps": "https://www.openstreetmap.org/#map=14/27.9506/-82.4572",
+      "photo": "counter"
+    },
+    {
+      "slug": "seminole-heights",
+      "area": "Seminole Heights",
+      "address": {
+        "street": "200 Fictional Way",
+        "city": "Tampa",
+        "region": "FL",
+        "zip": "33603"
+      },
+      "geo": {
+        "lat": 27.9947,
+        "lng": -82.4597
+      },
+      "phone": "+1-813-555-0187",
+      "phoneDisplay": "(813) 555-0187",
+      "hours": [
+        {
+          "dayOfWeek": "Monday",
+          "opens": "12:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Tuesday",
+          "opens": null,
+          "closes": null,
+          "isClosed": true
+        },
+        {
+          "dayOfWeek": "Wednesday",
+          "opens": "12:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Thursday",
+          "opens": "12:00",
+          "closes": "21:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Friday",
+          "opens": "12:00",
+          "closes": "22:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Saturday",
+          "opens": "12:00",
+          "closes": "22:00",
+          "isClosed": false
+        },
+        {
+          "dayOfWeek": "Sunday",
+          "opens": "12:00",
+          "closes": "20:00",
+          "isClosed": false
+        }
+      ],
+      "maps": "https://www.openstreetmap.org/#map=14/27.9947/-82.4597",
+      "photo": "room"
+    }
+  ],
+  "cta": {
+    "sticky": "kian"
+  },
+  "loyalty": {
+    "enabled": false
+  },
+  "categories": [
+    {
+      "path": "/pho-tampa",
+      "crumb": "Pho",
+      "title": "Pho Near You in Tampa | Quillfern Noodle House",
+      "description": "Looking for pho near you in Tampa? Chicken, brisket and mushroom pho with prices and hours. A template demo.",
+      "h1": "Pho in Tampa, <em>three broths</em>",
+      "photo": "pho",
+      "lead": "Quillfern serves pho at {address}.[[ Bowls run {range:pho}.]]",
+      "featured": [
+        "brisket pho",
+        "mushroom garden pho",
+        "lemongrass chicken pho"
+      ],
+      "tables": [
+        [
+          "Pho",
+          "pho"
+        ],
+        [
+          "Small plates",
+          "plates"
+        ],
+        [
+          "Drinks",
+          "drinks"
+        ]
+      ],
+      "story": {
+        "h2": "Broth <em>first</em>",
+        "text": "Every bowl comes with a plate of herbs, lime and chili.",
+        "photo": "broth"
+      },
+      "faqTitle": "Pho questions",
+      "faqs": [
+        {
+          "q": "How much is a bowl of pho?",
+          "a": [
+            "Pho runs {range:pho} before tax.",
+            "See the menu."
+          ]
+        },
+        {
+          "q": "Is there a vegetarian pho?",
+          "a": [
+            "Yes, the Mushroom Garden Pho, {price:mushroom garden pho}.",
+            "See the menu."
+          ]
+        },
+        {
+          "q": "When is Quillfern open?",
+          "a": "{hours}."
+        },
+        {
+          "q": "Where is Quillfern?",
+          "a": "{address}. This is a fictional address for a template demo."
+        }
+      ]
+    },
+    {
+      "path": "/banh-mi-tampa",
+      "crumb": "Banh mi",
+      "title": "Banh Mi Near You in Tampa | Quillfern Noodle House",
+      "description": "Banh mi near you in Tampa: five spice pork or crispy tofu, with prices and hours. A template demo.",
+      "h1": "Banh mi in Tampa, <em>pork or tofu</em>",
+      "photo": "banhmi",
+      "lead": "Two banh mi at {address}.[[ {list:banhmi}.]]",
+      "featured": [
+        "crispy tofu banh mi",
+        "pork belly bao",
+        "shrimp summer rolls"
+      ],
+      "tables": [
+        [
+          "Banh mi",
+          "banhmi"
+        ],
+        [
+          "Small plates",
+          "plates"
+        ]
+      ],
+      "story": {
+        "h2": "Pickles <em>made here</em>",
+        "text": "Daikon and carrot, cucumber and cilantro on every sandwich.",
+        "photo": "herbs"
+      },
+      "faqTitle": "Banh mi questions",
+      "faqs": [
+        {
+          "q": "What is on the pork banh mi?",
+          "a": [
+            "{desc:banhmi}.",
+            "See the menu."
+          ]
+        },
+        {
+          "q": "Can I order online?",
+          "a": "The order button goes to the address set in the site config. This demo takes no real orders."
+        },
+        {
+          "q": "When is Quillfern open?",
+          "a": "{hours}."
+        },
+        {
+          "q": "Where is Quillfern?",
+          "a": "{address}. This is a fictional address for a template demo."
+        }
+      ]
+    },
+    {
+      "path": "/vegetarian-tampa",
+      "crumb": "Vegetarian",
+      "title": "Vegetarian Noodles Near You in Tampa | Quillfern",
+      "description": "Vegetarian pho, tofu banh mi and eggplant rice bowls in Tampa, with prices. A template demo.",
+      "h1": "Vegetarian in Tampa, <em>not an afterthought</em>",
+      "photo": "greenpho",
+      "lead": "Vegetable broth, tofu and eggplant at {address}.[[ Dishes run {range:veg}.]]",
+      "featured": [
+        "crispy tofu banh mi",
+        "mushroom garden pho"
+      ],
+      "tables": [
+        [
+          "Vegetarian dishes",
+          "veg"
+        ]
+      ],
+      "story": {
+        "h2": "Greens <em>by the plate</em>",
+        "text": "Tell us about any allergy before you order.",
+        "photo": "rolls"
+      },
+      "faqTitle": "Vegetarian questions",
+      "faqs": [
+        {
+          "q": "What is vegetarian on the menu?",
+          "a": [
+            "{list:veg}.",
+            "See the menu."
+          ]
+        },
+        {
+          "q": "When is Quillfern open?",
+          "a": "{hours}."
+        }
+      ]
+    }
+  ]
+}
