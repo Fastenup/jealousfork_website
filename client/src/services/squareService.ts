@@ -57,6 +57,7 @@ export interface OrderRequest {
   orderType: 'pickup' | 'delivery';
   paymentToken: string;
   clientRequestId?: string; // Stable idempotency key generated on checkout attempt
+  allowDuplicate?: boolean; // Guest confirmed they really want a second identical order
   orderNotes?: string; // Order-level notes for both pickup and delivery
 }
 
@@ -82,7 +83,6 @@ export interface OrderResponse {
 export const squareService = {
   async createOrder(orderData: OrderRequest): Promise<OrderResponse> {
     try {
-      console.log('Sending order data:', orderData);
       const response = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -92,18 +92,15 @@ export const squareService = {
       
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('Order creation failed:', response.status, errorText);
-        
-        try {
-          const errorData = JSON.parse(errorText);
-          throw new Error(errorData.error || `HTTP ${response.status}: ${errorText}`);
-        } catch (parseError) {
-          throw new Error(`HTTP ${response.status}: ${errorText}`);
-        }
+        let data: any = null;
+        try { data = JSON.parse(errorText); } catch { /* not JSON */ }
+        const err: any = new Error(data?.error || 'Something went wrong. Your order was not placed. Please call us at (305) 699-1430.');
+        err.status = response.status;
+        err.data = data;
+        throw err;
       }
-      
+
       const responseText = await response.text();
-      console.log('Raw response:', responseText);
       
       if (!responseText.trim()) {
         throw new Error('Empty response from server');

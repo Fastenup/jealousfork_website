@@ -7,17 +7,28 @@ import { squareService, OrderResponse } from '@/services/squareService';
 import { CheckCircle, Clock, MapPin, Phone, ArrowLeft } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import SEOHead from '@/components/SEOHead';
-import { useToast } from '@/hooks/use-toast';
 
 export default function OrderConfirmationPage() {
   const [match, params] = useRoute('/order-confirmation/:orderId');
   const [, setLocation] = useLocation();
-  const { toast } = useToast();
   const [order, setOrder] = useState<OrderResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [saved, setSaved] = useState<any | null>(null);
 
   useEffect(() => {
     if (match && params?.orderId) {
+      // Show the confirmation straight from checkout's response, so a slow or failed lookup
+      // can never make a paying guest think the order did not go through.
+      try {
+        const raw = sessionStorage.getItem('jf-last-order');
+        const last = raw ? JSON.parse(raw) : null;
+        if (last && last.orderId === params.orderId) {
+          setSaved(last);
+          setOrder(last);
+          setIsLoading(false);
+        }
+      } catch { /* ignore */ }
       fetchOrder(params.orderId);
     } else {
       window.location.assign('/');
@@ -30,12 +41,7 @@ export default function OrderConfirmationPage() {
       setOrder(orderData);
     } catch (error) {
       console.error('Failed to fetch order:', error);
-      toast({
-        title: 'Order Not Found',
-        description: 'Unable to load order details. Please contact us if you need assistance.',
-        variant: 'destructive',
-      });
-      window.location.assign('/');
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -68,7 +74,7 @@ export default function OrderConfirmationPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background">
         <Navigation />
         <div className="container mx-auto px-4 py-8 pt-24">
           <div className="max-w-2xl mx-auto">
@@ -85,11 +91,29 @@ export default function OrderConfirmationPage() {
   }
 
   if (!order) {
-    return null;
+    return (
+      <div className="min-h-screen bg-background">
+        <Navigation />
+        <div className="container mx-auto px-4 py-8 pt-28">
+          <div className="max-w-2xl mx-auto">
+            <Card className="jf-card">
+              <CardContent className="p-8">
+                <h1 className="font-serif text-3xl leading-tight">We could not load order {params?.orderId}</h1>
+                <p className="mt-3 text-muted-foreground">
+                  If you just paid, your order is in our system. Please do not order again.
+                  Call us at <a className="underline font-semibold" href="tel:+13056991430">(305) 699-1430</a> and we will confirm it right away.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
   }
+  void loadFailed;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <SEOHead title="Order Confirmation | Jealous Fork" />
       
       <Navigation />
@@ -106,16 +130,23 @@ export default function OrderConfirmationPage() {
           </Button>
 
           {/* Order Success */}
-          <Card>
-            <CardContent className="p-8 text-center">
-              <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-              <h1 className="text-2xl font-bold mb-2">Order Confirmed!</h1>
-              <p className="text-gray-600 mb-4">
-                Thank you for your order. We're preparing your delicious meal now.
+          <Card className="jf-card">
+            <CardContent className="p-8">
+              <CheckCircle className="h-14 w-14 text-foreground mb-4" />
+              <h1 className="font-serif text-4xl leading-none mb-3">Order received</h1>
+              <p className="text-lg font-semibold">
+                {typeof order.total === 'number' ? `You have been charged $${order.total.toFixed(2)}.` : 'Your payment went through.'} No need to order again.
               </p>
-              <div className="text-3xl font-bold text-green-600">
-                Order #{order.orderId}
-              </div>
+              <p className="mt-2 text-muted-foreground">
+                Order number <span className="font-semibold text-foreground">{order.orderId}</span>
+                {order.estimatedReadyTime && <> · Ready around {new Date(order.estimatedReadyTime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</>}
+              </p>
+              {saved?.emailQueued && saved?.customerEmail && (
+                <p className="mt-2 text-sm text-muted-foreground">We are emailing a copy to {saved.customerEmail}.</p>
+              )}
+              <p className="mt-4 text-sm">
+                Questions? Call us at <a className="underline font-semibold" href="tel:+13056991430">(305) 699-1430</a>.
+              </p>
             </CardContent>
           </Card>
 
@@ -134,7 +165,7 @@ export default function OrderConfirmationPage() {
               {order.estimatedReadyTime && (
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <Clock className="h-4 w-4" />
-                  Estimated ready time: {new Date(order.estimatedReadyTime).toLocaleTimeString()}
+                  Estimated ready time: {new Date(order.estimatedReadyTime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
                 </div>
               )}
             </CardContent>

@@ -24,6 +24,26 @@ export class BrevoEmailService {
     this.transactionalEmailsApi.authentications.apiKey.apiKey = apiKey;
   }
 
+  /** Order confirmation to the guest (plain, readable on any phone). */
+  async sendOrderConfirmation(to: { email: string; name: string }, subject: string, text: string): Promise<{ success: boolean; messageId?: string; error?: string }> {
+    try {
+      const mail = new brevo.SendSmtpEmail();
+      mail.subject = subject;
+      mail.to = [{ email: to.email, name: to.name || to.email }];
+      mail.sender = { name: 'Jealous Fork', email: process.env.BREVO_SENDER_EMAIL || 'noreply@jealousfork.com' };
+      mail.replyTo = { email: process.env.RESTAURANT_EMAIL || 'hello@jealousfork.com', name: 'Jealous Fork' };
+      const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      mail.textContent = text;
+      mail.htmlContent = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111;max-width:560px"><pre style="font-family:inherit;white-space:pre-wrap;margin:0">${esc(text)}</pre></div>`;
+      const result = await this.transactionalEmailsApi.sendTransacEmail(mail);
+      return { success: true, messageId: result.body?.messageId };
+    } catch (error: any) {
+      const status = error?.response?.statusCode || error?.statusCode;
+      console.error('Brevo order confirmation error:', status || '', error?.message || '');
+      return { success: false, error: status ? `HTTP ${status}` : (error?.message || 'send failed') };
+    }
+  }
+
   async sendContactEmail(contactData: ContactFormData): Promise<{ success: boolean; messageId?: string; error?: string }> {
     try {
       const sendSmtpEmail = new brevo.SendSmtpEmail();
@@ -128,7 +148,7 @@ Submitted on: ${new Date().toLocaleString('en-US', {
         messageId: result.body?.messageId
       };
     } catch (error: any) {
-      console.error('Brevo email sending error:', error);
+      console.error('Brevo email sending error:', error?.response?.statusCode || error?.statusCode || '', error?.message || error);
       return {
         success: false,
         error: error.message || 'Failed to send email'

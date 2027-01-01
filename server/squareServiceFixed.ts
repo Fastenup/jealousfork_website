@@ -69,7 +69,7 @@ export class SquareServiceFixed {
       // Remove the camelCase version to avoid confusion
       delete requestBody.order.locationId;
 
-      console.log('Sending order request to Square API:', JSON.stringify(requestBody, null, 2));
+      console.log('Sending order request to Square API:', requestBody.order?.reference_id, `${(requestBody.order?.line_items || []).length} line items`);
 
       const response = await fetch(`${baseUrl}/v2/orders`, {
         method: 'POST',
@@ -93,6 +93,25 @@ export class SquareServiceFixed {
     } catch (error: any) {
       console.error('Square order creation error:', error);
       throw new Error(`Order creation failed: ${error?.message || 'Unknown error'}`);
+    }
+  }
+
+  /** Cancel an OPEN Square order that never got paid (declined card), so no ghost ticket stays open. */
+  async cancelOrder(orderId: string, version: number | undefined, locationId: string): Promise<boolean> {
+    try {
+      const accessToken = process.env.SQUARE_ACCESS_TOKEN!;
+      const baseUrl = accessToken.startsWith('sandbox') ? 'https://connect.squareupsandbox.com' : 'https://connect.squareup.com';
+      const res = await fetch(`${baseUrl}/v2/orders/${orderId}`, {
+        method: 'PUT',
+        headers: { 'Authorization': `Bearer ${accessToken}`, 'Square-Version': '2024-06-04', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idempotency_key: `${orderId}-cancel`, order: { location_id: locationId, version, state: 'CANCELED' } }),
+      });
+      if (!res.ok) { console.error('Square order cancel failed:', orderId, res.status); return false; }
+      console.log('Canceled unpaid Square order:', orderId);
+      return true;
+    } catch (e: any) {
+      console.error('Square order cancel error:', orderId, e?.message);
+      return false;
     }
   }
 
@@ -150,8 +169,12 @@ export class SquareServiceFixed {
       const responseData = await response.json();
 
       if (!response.ok) {
-        console.error('Square payment API error:', responseData);
-        throw new Error(responseData.errors?.[0]?.detail || 'Payment processing failed');
+        const code = responseData.errors?.[0]?.code || 'UNKNOWN';
+        console.error('Square payment API error:', code, responseData.errors?.[0]?.detail);
+        const err: any = new Error(responseData.errors?.[0]?.detail || 'Payment processing failed');
+        err.squareCode = code;
+        err.definiteDecline = response.status >= 400 && response.status < 500;
+        throw err;
       }
 
       const payment = responseData.payment;
@@ -167,8 +190,11 @@ export class SquareServiceFixed {
         receiptUrl: payment.receipt_url
       };
     } catch (error: any) {
-      console.error('Square payment error:', error);
-      throw new Error(`Payment failed: ${error?.message || 'Unknown error'}`);
+      console.error('Square payment error:', error?.squareCode || error?.message);
+      const wrapped: any = new Error(`Payment failed: ${error?.message || 'Unknown error'}`);
+      wrapped.squareCode = error?.squareCode;
+      wrapped.definiteDecline = !!error?.definiteDecline;
+      throw wrapped;
     }
   }
 

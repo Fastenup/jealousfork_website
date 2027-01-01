@@ -46,6 +46,10 @@ export default function CheckoutPage() {
   });
   const [orderNotes, setOrderNotes] = useState(''); // Order-level notes for both pickup and delivery
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [duplicateOrder, setDuplicateOrder] = useState<any | null>(null);
+  const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
+  const [paymentKey, setPaymentKey] = useState(0);
+  const allowDuplicateRef = useRef(false);
   const [showPayment, setShowPayment] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [clientRequestId, setClientRequestId] = useState('');
@@ -194,29 +198,34 @@ export default function CheckoutPage() {
         paymentToken,
         clientRequestId,
         orderNotes: orderNotes.trim() || undefined,
+        allowDuplicate: allowDuplicateRef.current || undefined,
       };
 
       console.log('Submitting order with payment token:', paymentToken);
+      setPaymentNotice(null);
       const response = await squareService.createOrder(orderData);
-      
-      toast({
-        title: 'Order Placed Successfully!',
-        description: `Your order #${response.orderId} has been confirmed.`,
-      });
-
+      try {
+        sessionStorage.setItem('jf-last-order', JSON.stringify({ ...response, customerEmail: customerInfo.email, placedAt: new Date().toISOString() }));
+      } catch { /* private mode */ }
+      allowDuplicateRef.current = false;
       clearCart();
       setLocation(`/order-confirmation/${response.orderId}`);
-    } catch (error) {
-      console.error('Order submission failed:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    } catch (error: any) {
+      console.error('Order submission failed:', error?.status, error?.message);
       // Square payment tokens are single-use. Generate a fresh order idempotency key so
       // a second click with a newly tokenized card is not blocked by the failed attempt.
       setClientRequestId(createClientRequestId());
-      toast({
-        title: 'Order Failed',
-        description: `There was an issue processing your order: ${errorMessage}`,
-        variant: 'destructive',
-      });
+      setPaymentKey(k => k + 1);
+      if (error?.status === 409 && error?.data?.existingOrder) {
+        setDuplicateOrder(error.data.existingOrder);
+        try {
+          sessionStorage.setItem('jf-last-order', JSON.stringify({ ...error.data.existingOrder, customerEmail: customerInfo.email }));
+        } catch { /* private mode */ }
+        return;
+      }
+      const message = error?.message || 'Your order was not placed. Please call us at (305) 699-1430.';
+      setPaymentNotice(message);
+      toast({ title: error?.data?.charged === false ? 'Card not charged' : 'Order not confirmed', description: message, variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }
@@ -510,6 +519,27 @@ export default function CheckoutPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {duplicateOrder && (
+                    <div role="alert" className="rounded-2xl border-2 border-foreground bg-[#f3ead8] p-5 text-foreground">
+                      <p className="text-lg font-bold">You already placed this order.</p>
+                      <p className="mt-1">
+                        Order {duplicateOrder.orderId} was paid{typeof duplicateOrder.total === 'number' ? ` ($${duplicateOrder.total.toFixed(2)})` : ''} and is being prepared. Your card has not been charged again.
+                      </p>
+                      <div className="mt-4 flex flex-wrap gap-3">
+                        <Button className="rounded-full" onClick={() => { clearCart(); setLocation(`/order-confirmation/${duplicateOrder.orderId}`); }}>
+                          See my order
+                        </Button>
+                        <Button variant="outline" className="rounded-full" onClick={() => { allowDuplicateRef.current = true; setDuplicateOrder(null); }}>
+                          Place another order anyway
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  {paymentNotice && !duplicateOrder && (
+                    <div role="alert" className="rounded-2xl border border-foreground/30 bg-muted p-4 text-sm font-semibold text-foreground">
+                      {paymentNotice}
+                    </div>
+                  )}
                   <div className="rounded-2xl bg-muted p-4 text-sm text-foreground">
                     <div className="flex items-start gap-2">
                       <ShieldCheck className="h-5 w-5 mt-0.5" />
@@ -520,7 +550,8 @@ export default function CheckoutPage() {
                     </div>
                   </div>
                   <div className="[&_button]:h-[54px] [&_button]:rounded-full [&_.rounded-lg]:rounded-[22px]">
-                  <SquarePaymentBasic
+                  {!duplicateOrder && <SquarePaymentBasic
+                    key={paymentKey}
                     amount={cartState.total}
                     onPaymentSuccess={handlePaymentSuccess}
                     onPaymentError={handlePaymentError}
@@ -528,7 +559,7 @@ export default function CheckoutPage() {
                     locationId={SQUARE_LOCATION_ID}
                     customerInfo={customerInfo}
                     deliveryInfo={orderType === 'delivery' ? deliveryInfo : undefined}
-                  />
+                  />}
                   </div>
                 </CardContent>
               </Card>
