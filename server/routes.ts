@@ -8,7 +8,7 @@ import { z } from "zod";
 import { serverCache, CACHE_KEYS } from "./cache";
 import { ipTracker } from "./ipTracker";
 import { insertContactSubmissionSchema, restaurantLocations, squareMenuItems } from "../shared/schema";
-import { BrevoEmailService } from "./brevoService";
+import { getEmailService } from "./ghlService";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { db, pool } from "./db";
 import { eq } from "drizzle-orm";
@@ -1106,15 +1106,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ ...responsePayload, emailQueued: !!(orderData.customerInfo.email && confirmationText) });
 
       if (orderData.customerInfo.email && confirmationText) {
-        const to = { email: orderData.customerInfo.email, name: orderData.customerInfo.name };
+        const to = { email: orderData.customerInfo.email, name: orderData.customerInfo.name, phone: orderData.customerInfo.phone };
         setImmediate(() => {
-          try {
-            new BrevoEmailService()
-              .sendOrderConfirmation(to, `Your Jealous Fork order ${orderId} is confirmed`, confirmationText)
-              .then(r => console.log(r.success ? `Order confirmation emailed for ${orderId}` : `Order confirmation NOT sent for ${orderId}: ${r.error}`));
-          } catch (e: any) {
-            console.error(`Order confirmation NOT sent for ${orderId}:`, e?.message);
-          }
+          getEmailService()
+            .then(svc => svc.sendOrderConfirmation(to, `Your Jealous Fork order ${orderId} is confirmed`, confirmationText))
+            .then(r => console.log(r.success ? `Order confirmation emailed for ${orderId}` : `Order confirmation NOT sent for ${orderId}: ${r.error}`))
+            .catch((e: any) => console.error(`Order confirmation NOT sent for ${orderId}:`, e?.message));
         });
       }
     } catch (error: any) {
@@ -1628,13 +1625,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const submission = await storage.createContactSubmission(contactData);
       
       // Initialize Brevo email service
-      let emailResult = { success: false, error: 'Email service not configured' };
+      let emailResult: { success: boolean; error?: string } = { success: false, error: 'Email service not configured' };
       
       try {
-        const brevoService = new BrevoEmailService();
-        emailResult = await brevoService.sendContactEmail(contactData);
+        const emailService = await getEmailService();
+        emailResult = await emailService.sendContactEmail(contactData);
       } catch (emailError: any) {
-        console.warn('Brevo email service not available:', emailError.message);
+        console.warn('Email service not available:', emailError.message);
         emailResult = { success: false, error: emailError.message };
       }
       
@@ -1681,8 +1678,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Test Brevo connection endpoint
   app.get('/api/test-brevo', async (req, res) => {
     try {
-      const brevoService = new BrevoEmailService();
-      const result = await brevoService.testConnection();
+      const emailService = await getEmailService();
+      const result = await emailService.testConnection();
       res.json(result);
     } catch (error: any) {
       res.json({
