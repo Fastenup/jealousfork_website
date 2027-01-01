@@ -844,6 +844,10 @@
         "chocolate oreo chip pancake",
         "viking telle pancake",
         "chicken thigh high pancake"
+      ],
+      "squarePhotos": [
+        "lemon curd and blueberry pancake",
+        "chocolate oreo chip pancake"
       ]
     },
     "index": {
@@ -854,6 +858,7 @@
           "href": "/breakfast-near-me",
           "title": "Breakfast",
           "photo": "breakfastsandwich",
+          "dish": "the breakfast sandwich",
           "text": "Breakfast sandwiches, eggs and coffee from 9 AM."
         },
         {
@@ -872,6 +877,7 @@
           "href": "/burgers",
           "title": "Burgers",
           "photo": "bar",
+          "dish": "the classic burger",
           "text": [
             "The Classic Burger, {price:the classic burger}, served during the day.",
             "The Classic Burger, served during the day."

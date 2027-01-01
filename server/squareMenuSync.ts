@@ -27,6 +27,8 @@ export interface SquareMenuItem {
   imageIds?: string[];
   hasSquareImage?: boolean;
   modifierLists?: ModifierList[];
+  /** A choice must be made before this item can go in a cart (a modifier list with a minimum). */
+  requiresChoice?: boolean;
 }
 
 export interface LocalMenuItem {
@@ -137,7 +139,7 @@ export class SquareMenuSyncService {
   }
 
   // Square /catalog/list returns ~100 objects per page; follow the cursor to get everything
-  private async listAll(type: string): Promise<{ objects: any[] }> {
+  private async listAll(type: string, version = '2024-06-04'): Promise<{ objects: any[] }> {
     const objects: any[] = [];
     let cursor: string | undefined;
     do {
@@ -145,7 +147,7 @@ export class SquareMenuSyncService {
       const res = await fetch(url, {
         headers: {
           'Authorization': `Bearer ${this.accessToken}`,
-          'Square-Version': '2024-06-04',
+          'Square-Version': version,
           'Content-Type': 'application/json'
         }
       });
@@ -178,9 +180,14 @@ export class SquareMenuSyncService {
         this.listAll('ITEM'),
         this.listAll('IMAGE'),
         this.listAll('CATEGORY'),
-        this.listAll('MODIFIER_LIST'),
+        this.listAll('MODIFIER_LIST', '2025-10-16'), // newer version carries the list's min_selected_modifiers
         loadPosChannelIds()
       ]);
+
+      // Lists that require a pick; an item can override the minimum (-1 = use the list's own).
+      const listMin = new Map<string, number>(
+        (modifierListsData.objects || []).map((m: any) => [m.id, m.modifier_list_data?.min_selected_modifiers ?? 0])
+      );
 
       // Build image map from Square images
       const imageMap = new Map<string, string>();
@@ -295,7 +302,12 @@ export class SquareMenuSyncService {
           imageUrl: realImageUrl || itemData?.image_url, // Use Square image first, fallback to any existing URL
           imageIds: imageIds,
           hasSquareImage: !!realImageUrl,
-          modifierLists: itemModifierLists.length > 0 ? itemModifierLists : undefined
+          modifierLists: itemModifierLists.length > 0 ? itemModifierLists : undefined,
+          requiresChoice: modifierListInfo.some((m: any) => {
+            if (m.enabled === false || !modifierListMap.has(m.modifier_list_id)) return false;
+            const own = m.min_selected_modifiers ?? -1;
+            return (own >= 0 ? own : listMin.get(m.modifier_list_id) ?? 0) > 0;
+          })
         };
       });
     } catch (error) {

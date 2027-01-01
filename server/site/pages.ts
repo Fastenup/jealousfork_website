@@ -1,6 +1,6 @@
 import { AREAS, ADDRESS_LINE, BIZ, HOURS_SENTENCE, KIAN, LOCATIONS, PRIMARY, addressLine, hoursSentence, hoursShort, type Area } from "./data";
 import { SITE, readSiteFile } from "./config";
-import { awardCard, awardOn, btn, esc, faqHtml, heroPicture, hoursTable, img, kianOn, locationPath, loyaltyOn, media, menuLd, money, orderBtn, primaryCta, render, reviewsOn, status, type Faq, type Page } from "./layout";
+import { addBtn, awardCard, awardOn, btn, esc, faqHtml, heroPicture, hoursTable, img, kianOn, locationPath, loyaltyOn, media, menuLd, money, orderBtn, primaryCta, render, reviewsOn, status, type Faq, type Page } from "./layout";
 import { fill, type Resolver } from "./template";
 import type { MenuSection, PublicDish } from "./menu";
 import { PHOTOS, type PhotoKey } from "./photos";
@@ -50,11 +50,17 @@ const NO_MENU = `<p class="lead">Our live menu is loading. Please call <a href="
 
 const table = (caption: string, list: PublicDish[]) =>
   list.length
-    ? `<table class="dishes rv"><caption>${esc(caption)}</caption><thead><tr><th scope="col">Dish</th><th scope="col">What is on it</th><th scope="col">Price</th></tr></thead><tbody>${list.map((d) => `<tr><th scope="row">${esc(d.name)}</th><td class="desc">${esc(d.description)}</td><td class="p">${money(d.price)}</td></tr>`).join("")}</tbody></table>`
+    ? `<table class="dishes rv"><caption>${esc(caption)}</caption><thead><tr><th scope="col">Dish</th><th scope="col">What is on it</th><th scope="col">Price</th><th scope="col">Order</th></tr></thead><tbody>${list.map((d) => `<tr><th scope="row">${esc(d.name)}</th><td class="desc">${esc(d.description)}</td><td class="p">${money(d.price)}</td><td class="a">${addBtn(d)}</td></tr>`).join("")}</tbody></table>`
     : NO_MENU;
 
-const dishCard = (d: PublicDish, sizes: string, i = 0, h = "h3") =>
-  `<article class="card rv${i ? ` d${Math.min(i, 3)}` : ""}">${media(d.photo!, sizes, { alt: `${d.name} at ${BIZ.name}`, tag: money(d.price) })}<${h} class="cname">${esc(d.name)}</${h}></article>`;
+/** The dish's own Square photo, so a new photo in the POS shows up here. */
+const squareMedia = (d: PublicDish, sizes: string, tag?: string) => {
+  const at = (w: number) => esc(d.image!.replace("/thumb/240/", `/thumb/${w}/`));
+  return `<div class="media">${tag ? `<span class="tag">${tag}</span>` : ""}<img src="${at(480)}" srcset="${[240, 480, 720].map((w) => `${at(w)} ${w}w`).join(", ")}" sizes="${sizes}" width="720" height="720" alt="${esc(`${d.name} at ${BIZ.name}`)}" loading="lazy" decoding="async"></div>`;
+};
+
+const dishCard = (d: PublicDish, sizes: string, i = 0, h = "h3", square = false) =>
+  `<article class="card rv${i ? ` d${Math.min(i, 3)}` : ""}">${square && d.image ? squareMedia(d, sizes, money(d.price)) : media(d.photo!, sizes, { alt: `${d.name} at ${BIZ.name}`, tag: money(d.price) })}<${h} class="cname">${esc(d.name)}</${h}>${addBtn(d)}</article>`;
 
 const actions = (secondary: [string, string] = ["/full-menu", "See the menu"]) =>
   `<div class="actions">${orderBtn()}${btn(secondary[0], secondary[1], "oat")}</div>`;
@@ -115,6 +121,12 @@ const reviews = () =>
     : "";
 
 /* ---------- home ---------- */
+/** A row bound to a dish shows that dish's Square photo; the static photo covers a missing dish or image. */
+const rowMedia = (menu: MenuSection[], r: Site["home"]["index"]["rows"][number], sizes: string) => {
+  const d = r.dish ? pick(menu, [r.dish])[0] : undefined;
+  return d?.image ? squareMedia(d, sizes) : media(r.photo, sizes);
+};
+
 export function home(menu: MenuSection[]): string {
   const h = SITE.home;
   const t = copy(menu);
@@ -141,11 +153,11 @@ export function home(menu: MenuSection[]): string {
     names ? `<div class="marquee" aria-hidden="true"><div>${names}${names}</div></div>` : "",
     on.featured ? `<section class="sec"><div class="wrap">
 <div class="shead"><div><p class="eyebrow">${h.featured.eyebrow}</p><h2>${h.featured.h2}</h2><p class="lead">${t(h.featured.lead)}</p></div>${h.featured.button ? btn(h.featured.button[0], h.featured.button[1], "oat") : ""}</div>
-<div class="rail stagger">${featured.map((d, i) => dishCard(d, "(min-width:900px) 23vw, 76vw", i)).join("")}</div>
+<div class="rail stagger">${featured.map((d, i) => dishCard(d, "(min-width:900px) 23vw, 76vw", i, "h3", h.featured.squarePhotos.includes(d.name.toLowerCase()))).join("")}</div>
 </div></section>` : "",
     on.index ? `<section class="sec oat"><div class="wrap">
 <div class="shead"><div><p class="eyebrow">${h.index.eyebrow}</p><h2>${h.index.h2}</h2></div></div>
-<ul class="index">${h.index.rows.map((r, i) => `<li class="rv"><a href="${r.href}"><span class="n">0${i + 1}</span><h3>${r.title}</h3><p>${t(r.text)}</p>${media(r.photo, "(min-width:900px) 220px, 84px")}</a></li>`).join("")}</ul>
+<ul class="index">${h.index.rows.map((r, i) => `<li class="rv"><a href="${r.href}"><span class="n">0${i + 1}</span><h3>${r.title}</h3><p>${t(r.text)}</p>${rowMedia(menu, r, "(min-width:900px) 220px, 84px")}</a></li>`).join("")}</ul>
 </div></section>` : "",
     on.story ? `<section class="dark"><div class="band">${img(h.story.photo, "100vw")}</div><div class="wrap sec split">
 <div><p class="eyebrow">${h.story.eyebrow}</p><h2 style="margin-top:18px">${h.story.h2}</h2></div>
@@ -172,7 +184,7 @@ export function fullMenu(menu: MenuSection[]): string {
   };
   const dish = (d: PublicDish) => {
     const pic = photo(d);
-    return `<article class="dish${pic ? " pic" : ""}">${pic}<h3>${esc(d.name)}</h3><span class="price">${money(d.price)}</span>${d.description ? `<p>${esc(d.description)}</p>` : ""}</article>`;
+    return `<article class="dish${pic ? " pic" : ""}">${pic}<h3>${esc(d.name)}</h3><span class="price">${money(d.price)}</span>${d.description ? `<p>${esc(d.description)}</p>` : ""}${addBtn(d)}</article>`;
   };
   const f = SITE.fullMenu;
   const t = copy(menu);

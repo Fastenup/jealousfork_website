@@ -4,7 +4,7 @@ import { SITE, readSiteFile } from "./config";
 import { CSS, DEMO_CSS, REVIEWS_CSS } from "./css";
 import { PHOTOS, PHOTO_BASE, type PhotoKey } from "./photos";
 import { formatDayHours } from "../../shared/defaultHours";
-import type { MenuSection } from "./menu";
+import type { MenuSection, PublicDish } from "./menu";
 
 export const esc = (s: unknown) =>
   String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -49,6 +49,33 @@ const rel = (href: string) => (/^https?:/.test(href) ? ' rel="noopener"' : "");
 /** The order button. Sites without online ordering get a call button instead. */
 export const orderBtn = (variant = "") =>
   orderOn() ? btn(orderUrl(), SITE.order.label, variant, rel(orderUrl())) : btn(`tel:${BIZ.phone}`, `Call ${BIZ.phoneDisplay}`, variant);
+
+/* ---------- quick add: the menu pages fill the same cart the ordering app reads ---------- */
+/** Only the built-in ordering app with a live Square menu has a cart to add to. */
+const quickAddOn = () => orderOn() && !!SITE.order.builtin && SITE.menu.source === "square";
+
+export function addBtn(d: PublicDish): string {
+  if (!quickAddOn() || !d.cart) return "";
+  const label = `aria-label="Add ${esc(d.name)} to your order"`;
+  // A dish that needs a choice opens its options in the ordering app instead of going in blind.
+  return d.cart.options
+    ? `<a class="add" href="${orderUrl()}?item=${encodeURIComponent(d.id)}" ${label}>+ Add</a>`
+    : `<button type="button" class="add" data-add="${esc(d.id)}" data-name="${esc(d.cart.name)}" data-price="${d.cart.price}" ${label}>+ Add</button>`;
+}
+
+// Storage key and item shape come from client/src/contexts/CartContext.tsx.
+const cartBar = () =>
+  quickAddOn()
+    ? `\n<a class="vieworder" id="vieworder" href="/checkout" hidden><span>View order (<b data-n></b>)</span><b data-sum></b></a>
+<script>(function(){var d=document,K='jealous-fork-cart',bar=d.getElementById('vieworder');
+function read(){try{var c=JSON.parse(localStorage.getItem(K))||{};if(!Array.isArray(c.items))c.items=[];return c}catch(e){return{items:[]}}}
+function paint(){var n=0,t=0;read().items.forEach(function(i){n+=i.quantity;t+=(i.price+(i.modifiers||[]).reduce(function(s,m){return s+m.price},0))*i.quantity});bar.hidden=!n;d.body.classList.toggle('has-order',!!n);bar.querySelector('[data-n]').textContent=n;bar.querySelector('[data-sum]').textContent='$'+t.toFixed(2)}
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-add]');if(!b)return;var c=read(),id=b.getAttribute('data-add'),line=c.items.filter(function(i){return(i.cartLineId||String(i.id))===id})[0];
+if(line)line.quantity++;else c.items.push({id:id,name:b.getAttribute('data-name'),price:Number(b.getAttribute('data-price')),cartLineId:id,quantity:1});
+try{localStorage.setItem(K,JSON.stringify({items:c.items,deliveryFee:c.deliveryFee||0}))}catch(x){location.href='${orderUrl()}';return}
+paint();b.textContent='Added';clearTimeout(b.t);b.t=setTimeout(function(){b.textContent='+ Add'},1200)});
+addEventListener('pageshow',paint);addEventListener('storage',paint);paint()})()</script>`
+    : "";
 
 /** The one action that stays on screen: header button on wide screens, first dock item on phones. */
 export function primaryCta(loc: Location = PRIMARY) {
@@ -248,7 +275,7 @@ ${header(p.path, !!p.over, loc)}
 ${p.body}
 </main>
 ${footer(loc)}
-${SCRIPT}${kianOn() ? `\n${FLOAT_GUARD}` : ""}
+${SCRIPT}${cartBar()}${kianOn() ? `\n${FLOAT_GUARD}` : ""}
 </body>
 </html>`;
 }
