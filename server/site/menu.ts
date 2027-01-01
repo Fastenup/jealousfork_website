@@ -27,7 +27,7 @@ const SQUARE_IMAGE = /^https:\/\/items-images-production\.s3\.us-west-2\.amazona
 /** The POS item photo, resized by our own /thumb route when it is a Square image. */
 const thumb = (url?: string) => url?.replace(SQUARE_IMAGE, "/thumb/240/$1/$2") || undefined;
 
-export function buildSections(items: Array<{ id: string; name: string; description?: string; price: number; category: string; imageUrl?: string; requiresChoice?: boolean }>): MenuSection[] {
+export function buildSections(items: Array<{ id: string; name: string; description?: string; price: number; category: string; imageUrl?: string; requiresChoice?: boolean; dietaryChoice?: boolean }>): MenuSection[] {
   const by = new Map<string, PublicDish[]>();
   for (const i of items) {
     let key = catKey(i.category);
@@ -35,7 +35,7 @@ export function buildSections(items: Array<{ id: string; name: string; descripti
     if (HIDDEN.has(key)) continue;
     const name = title(i.name);
     if (!by.has(key)) by.set(key, []);
-    by.get(key)!.push({ id: i.id, name, description: clean(i.description || ""), price: i.price, photo: PHOTO_BY_DISH[name.toLowerCase()], image: thumb(i.imageUrl), cart: { name: i.name, price: i.price, options: !!i.requiresChoice } });
+    by.get(key)!.push({ id: i.id, name, description: clean(i.description || ""), price: i.price, photo: PHOTO_BY_DISH[name.toLowerCase()], image: thumb(i.imageUrl), cart: { name: i.name, price: i.price, options: !!(i.requiresChoice || i.dietaryChoice) } });
   }
   const order = Object.keys(SECTIONS);
   return Array.from(by.keys())

@@ -29,6 +29,8 @@ export interface SquareMenuItem {
   modifierLists?: ModifierList[];
   /** A choice must be made before this item can go in a cart (a modifier list with a minimum). */
   requiresChoice?: boolean;
+  /** A list or option names a diet or allergy, so the guest must get to see it before adding. */
+  dietaryChoice?: boolean;
 }
 
 export interface LocalMenuItem {
@@ -44,6 +46,10 @@ export interface LocalMenuItem {
   lastSync?: string;
 }
 
+
+// Whole words only: "Walnuts", "Peanut Butter" and "Nutter Butter" are flavours, not dietary options.
+const DIETARY = /\b(gluten|gf|allergy|allergen|dairy|vegan|nuts?)\b/i;
+export const namesDiet = (list: ModifierList) => [list.name, ...list.modifiers.map(m => m.name)].some(n => DIETARY.test(n));
 
 // ---- Availability filtering (what is actually sellable at our Square location) ----
 const MENU_CACHE_TTL_MS = 5 * 60 * 1000; // auto-refresh: at most 5 min stale
@@ -303,6 +309,7 @@ export class SquareMenuSyncService {
           imageIds: imageIds,
           hasSquareImage: !!realImageUrl,
           modifierLists: itemModifierLists.length > 0 ? itemModifierLists : undefined,
+          dietaryChoice: itemModifierLists.some(namesDiet),
           requiresChoice: modifierListInfo.some((m: any) => {
             if (m.enabled === false || !modifierListMap.has(m.modifier_list_id)) return false;
             const own = m.min_selected_modifiers ?? -1;
