@@ -68,14 +68,49 @@ export function getSellableVariations(item: any, locationId = process.env.SQUARE
   );
 }
 
+// Square "sales channels": an item whose only channel is in-store Point of Sale is POS-only
+// and must not be sold on the website (Henrik 2027-01-01: side fruit showed online).
+let posChannelIds: Set<string> | null = null;
+let posChannelsFetchedAt = 0;
+async function loadPosChannelIds(): Promise<Set<string> | null> {
+  if (posChannelIds && Date.now() - posChannelsFetchedAt < 60 * 60 * 1000) return posChannelIds;
+  try {
+    const token = process.env.SQUARE_ACCESS_TOKEN || '';
+    const base = token.startsWith('sandbox') ? 'https://connect.squareupsandbox.com' : 'https://connect.squareup.com';
+    const ids = new Set<string>();
+    let cursor: string | undefined;
+    do {
+      const res = await fetch(`${base}/v2/channels${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, {
+        headers: { Authorization: `Bearer ${token}`, 'Square-Version': '2025-10-16' },
+      });
+      if (!res.ok) throw new Error(`channels HTTP ${res.status}`);
+      const data: any = await res.json();
+      for (const c of data.channels || []) if (c.reference?.type === 'POINT_OF_SALE') ids.add(c.id);
+      cursor = data.cursor;
+    } while (cursor);
+    posChannelIds = ids;
+    posChannelsFetchedAt = Date.now();
+    return ids;
+  } catch (e: any) {
+    console.error('Could not load Square sales channels (POS-only filter skipped):', e?.message);
+    return posChannelIds;
+  }
+}
+
+export function isPosOnly(item: any, posIds: Set<string> | null): boolean {
+  const channels: string[] = item?.item_data?.channels || [];
+  return !!posIds && posIds.size > 0 && channels.length > 0 && channels.every(c => posIds.has(c));
+}
+
 // Item shows on the website only if live in Square: not deleted/archived, present at our
-// location, not hidden from online (ecom_visibility), has a real name, and at least one
-// variation is present and not sold out.
-export function isItemSellable(item: any, locationId = process.env.SQUARE_LOCATION_ID): boolean {
+// location, not hidden from online (ecom_visibility), not POS-only by sales channel, has a
+// real name, and at least one variation is present and not sold out.
+export function isItemSellable(item: any, locationId = process.env.SQUARE_LOCATION_ID, posIds: Set<string> | null = posChannelIds): boolean {
   const d = item?.item_data;
   if (!d || item.is_deleted || d.is_archived) return false;
   if (!presentAt(item, locationId)) return false;
   if (d.ecom_visibility === 'HIDDEN' || d.ecom_visibility === 'UNAVAILABLE') return false;
+  if (isPosOnly(item, posIds)) return false;
   const name = (d.name || '').trim();
   if (name.length < 2 || /^[.\-_\s]+$/.test(name)) return false;
   return getSellableVariations(item, locationId).length > 0;
@@ -143,7 +178,8 @@ export class SquareMenuSyncService {
         this.listAll('ITEM'),
         this.listAll('IMAGE'),
         this.listAll('CATEGORY'),
-        this.listAll('MODIFIER_LIST')
+        this.listAll('MODIFIER_LIST'),
+        loadPosChannelIds()
       ]);
 
       // Build image map from Square images
