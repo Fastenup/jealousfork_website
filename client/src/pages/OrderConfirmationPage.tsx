@@ -37,8 +37,10 @@ export default function OrderConfirmationPage() {
 
   const fetchOrder = async (orderId: string) => {
     try {
-      const orderData = await squareService.getOrder(orderId);
-      setOrder(orderData);
+      const orderData: any = await squareService.getOrder(orderId);
+      // Only replace what we show if the lookup really returned this order (unknown ids come back as an error body).
+      if (orderData && orderData.orderId === orderId) setOrder(orderData);
+      else setLoadFailed(true);
     } catch (error) {
       console.error('Failed to fetch order:', error);
       setLoadFailed(true);
@@ -155,9 +157,9 @@ export default function OrderConfirmationPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 Order Status
-                <Badge className={`${getStatusColor(order.status)} flex items-center gap-1`}>
-                  {getStatusIcon(order.status)}
-                  {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                <Badge className={`${getStatusColor(order.status || 'confirmed')} flex items-center gap-1`}>
+                  {getStatusIcon(order.status || 'confirmed')}
+                  {(order.status || 'confirmed').charAt(0).toUpperCase() + (order.status || 'confirmed').slice(1)}
                 </Badge>
               </CardTitle>
             </CardHeader>
@@ -308,7 +310,7 @@ export default function OrderConfirmationPage() {
               variant="outline" 
               className="flex-1"
             >
-              Order Again
+              Start a new order
             </Button>
             <Button 
               onClick={() => window.location.assign('/')} 

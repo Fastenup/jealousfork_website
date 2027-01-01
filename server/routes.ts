@@ -1064,6 +1064,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: order.status,
         estimatedReadyTime: order.estimatedReadyTime?.toISOString(),
         total: paymentAmountCents / 100, // exactly what the card was charged
+        subtotal: Math.round(orderData.subtotal * 100) / 100,
+        tax: Math.round(((paymentAmountCents / 100) - orderData.subtotal - (orderData.deliveryFee || 0)) * 100) / 100,
         items: order.items,
         orderType: order.orderType,
         customerInfo: {
