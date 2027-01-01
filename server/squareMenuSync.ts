@@ -195,10 +195,12 @@ export class SquareMenuSyncService {
 
       // Build category map from Square categories
       const categoryMap = new Map<string, string>();
+      const categoryTypeMap = new Map<string, string>();
       {
         (categoriesData.objects || []).forEach((cat: any) => {
           if (cat.category_data?.name) {
             categoryMap.set(cat.id, cat.category_data.name);
+            categoryTypeMap.set(cat.id, cat.category_data.category_type || 'REGULAR_CATEGORY');
           }
         });
         console.log(`Found ${categoryMap.size} Square categories`);
@@ -259,24 +261,20 @@ export class SquareMenuSyncService {
 
         // Get category name from Square categories
         // Check both category_id (legacy) and categories array (newer API)
+        // Section = the item's reporting category; else its first regular category; else its first
+        // menu category. Kitchen categories (printer/KDS routing such as EXPO) never become menu sections.
         let categoryName = 'Menu Items';
-        let categoryId = itemData?.category_id;
-
-        // Try legacy category_id first
-        if (categoryId && categoryMap.has(categoryId)) {
-          categoryName = categoryMap.get(categoryId)!;
-        }
-        // Try categories array (newer Square API uses this)
-        else if (itemData?.categories && itemData.categories.length > 0) {
-          categoryId = itemData.categories[0].id;
-          if (categoryMap.has(categoryId)) {
-            categoryName = categoryMap.get(categoryId)!;
-          }
-        }
-        // Try reporting_category
-        else if (itemData?.reporting_category?.id && categoryMap.has(itemData.reporting_category.id)) {
-          categoryId = itemData.reporting_category.id;
-          categoryName = categoryMap.get(categoryId)!;
+        let categoryId: string | undefined;
+        const known = (id?: string) => !!id && categoryMap.has(id) && categoryTypeMap.get(id) !== 'KITCHEN_CATEGORY';
+        const catIds: string[] = [itemData?.category_id, ...((itemData?.categories || []).map((c: any) => c.id))].filter(Boolean);
+        const repId = itemData?.reporting_category?.id;
+        const pick =
+          (known(repId) ? repId : undefined) ||
+          catIds.find(id => known(id) && categoryTypeMap.get(id) === 'REGULAR_CATEGORY') ||
+          catIds.find(id => known(id));
+        if (pick) {
+          categoryId = pick;
+          categoryName = categoryMap.get(pick)!;
         }
 
         // Get modifier lists for this item
