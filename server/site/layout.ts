@@ -57,7 +57,7 @@ const quickAddOn = () => orderOn() && !!SITE.order.builtin && SITE.menu.source =
 export function addBtn(d: PublicDish): string {
   if (!quickAddOn() || !d.cart) return "";
   const label = `aria-label="Add ${esc(d.name)} to your order"`;
-  // A dish that needs a choice opens its options in the ordering app instead of going in blind.
+  // A dish that needs a choice, or offers a dietary one, opens its options in the ordering app instead of going in blind.
   return d.cart.options
     ? `<a class="add" href="${orderUrl()}?item=${encodeURIComponent(d.id)}" ${label}>+ Add</a>`
     : `<button type="button" class="add" data-add="${esc(d.id)}" data-name="${esc(d.cart.name)}" data-price="${d.cart.price}" ${label}>+ Add</button>`;
