@@ -4,7 +4,9 @@ import { presentMenuItems } from "../menuConfig";
 import { SITE, readSiteFile } from "./config";
 import type { PhotoKey } from "./photos";
 
-export interface PublicDish { id: string; name: string; description: string; price: number; photo?: PhotoKey; image?: string }
+export interface PublicDish { id: string; name: string; description: string; price: number; photo?: PhotoKey; image?: string;
+  /** What the ordering cart stores for this item (same name and price as /api/menu). */
+  cart?: { name: string; price: number; options: boolean } }
 export interface MenuSection { key: string; name: string; note?: string; dishes: PublicDish[] }
 
 // Order and display names. Categories not listed still show, at the end.
@@ -25,7 +27,7 @@ const SQUARE_IMAGE = /^https:\/\/items-images-production\.s3\.us-west-2\.amazona
 /** The POS item photo, resized by our own /thumb route when it is a Square image. */
 const thumb = (url?: string) => url?.replace(SQUARE_IMAGE, "/thumb/240/$1/$2") || undefined;
 
-export function buildSections(items: Array<{ id: string; name: string; description?: string; price: number; category: string; imageUrl?: string }>): MenuSection[] {
+export function buildSections(items: Array<{ id: string; name: string; description?: string; price: number; category: string; imageUrl?: string; requiresChoice?: boolean }>): MenuSection[] {
   const by = new Map<string, PublicDish[]>();
   for (const i of items) {
     let key = catKey(i.category);
@@ -33,7 +35,7 @@ export function buildSections(items: Array<{ id: string; name: string; descripti
     if (HIDDEN.has(key)) continue;
     const name = title(i.name);
     if (!by.has(key)) by.set(key, []);
-    by.get(key)!.push({ id: i.id, name, description: clean(i.description || ""), price: i.price, photo: PHOTO_BY_DISH[name.toLowerCase()], image: thumb(i.imageUrl) });
+    by.get(key)!.push({ id: i.id, name, description: clean(i.description || ""), price: i.price, photo: PHOTO_BY_DISH[name.toLowerCase()], image: thumb(i.imageUrl), cart: { name: i.name, price: i.price, options: !!i.requiresChoice } });
   }
   const order = Object.keys(SECTIONS);
   return Array.from(by.keys())

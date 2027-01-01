@@ -193,6 +193,16 @@ export default function OrderPage() {
     return customizeItem.price + selectedModifiers.reduce((sum, m) => sum + m.price, 0);
   };
 
+  // A "+ Add" on a menu page for a dish that needs a choice lands here as /order?item=ID: open its options.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const item = menuItems.find(i => i.id === url.searchParams.get('item'));
+    if (!item) return;
+    url.searchParams.delete('item');
+    window.history.replaceState(window.history.state, '', url);
+    handleAddToCart(item);
+  }, [menuItems]);
+
   // Add-on suggestions: not already in the cart, and not the item just added
   const inCartIds = new Set(cartState.items.map(i => String(i.id)));
   const suggestFor = (exclude?: string, limit = 3) =>
