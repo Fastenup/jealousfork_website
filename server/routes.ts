@@ -52,8 +52,30 @@ const orderRequestSchema = z.object({
   orderType: z.enum(['pickup', 'delivery']),
   paymentToken: z.string(),
   clientRequestId: z.string().min(8).max(128).optional(),
+  allowDuplicate: z.boolean().optional(),
   orderNotes: z.string().optional(), // Order-level notes for both pickup and delivery
 });
+
+// ---- Checkout safety helpers (2027-01-01 incident: paid guest re-ordered, retries declined) ----
+const normPhone = (p?: string | null) => (p || '').replace(/\D/g, '').slice(-10);
+const normEmail = (e?: string | null) => (e || '').trim().toLowerCase();
+const itemsKey = (items: Array<{ name: string; quantity: number }>) =>
+  items.map(i => `${i.quantity}x${String(i.name).toLowerCase().trim()}`).sort().join('|');
+type RecentPaid = { phone: string; email: string; items: string; at: number; payload: any };
+const recentPaidOrders: RecentPaid[] = [];
+const DUPLICATE_WINDOW_MS = 15 * 60 * 1000;
+function declineMessage(code?: string): string {
+  const reason: Record<string, string> = {
+    CARD_DECLINED_VERIFICATION_REQUIRED: 'Your bank asked for an extra check on this card.',
+    CARD_DECLINED: 'Your bank declined the card.',
+    INSUFFICIENT_FUNDS: 'Your bank declined the card for insufficient funds.',
+    CVV_FAILURE: 'The security code did not match.',
+    ADDRESS_VERIFICATION_FAILURE: 'The ZIP code did not match the card.',
+    INVALID_EXPIRATION: 'The expiration date did not match.',
+    GENERIC_DECLINE: 'Your bank declined the card.',
+  };
+  return `Your card was not charged. ${reason[code || ''] || 'The payment did not go through.'} Try another card, or call us at (305) 699-1430.`;
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   let squareService: any;
@@ -739,6 +761,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const orderData = orderRequestSchema.parse(req.body);
 
+      // Duplicate guard: same guest, same items, paid in the last 15 minutes -> do not charge again.
+      if (!orderData.allowDuplicate) {
+        const phone = normPhone(orderData.customerInfo.phone);
+        const email = normEmail(orderData.customerInfo.email);
+        const key = itemsKey(orderData.items);
+        const since = Date.now() - DUPLICATE_WINDOW_MS;
+        let dup: any = recentPaidOrders.find(r => r.at >= since && r.items === key && ((phone && r.phone === phone) || (email && r.email === email)))?.payload;
+        if (!dup && useDbIdempotency) {
+          try {
+            const q = await pool.query(
+              `SELECT response_payload FROM order_idempotency_keys
+               WHERE status = 'completed' AND updated_at > NOW() - INTERVAL '15 minutes' ORDER BY updated_at DESC LIMIT 50`
+            );
+            dup = q.rows.map((r: any) => r.response_payload).find((pl: any) =>
+              pl && itemsKey(pl.items || []) === key &&
+              ((phone && normPhone(pl.customerInfo?.phone) === phone) || (email && normEmail(pl.customerInfo?.email) === email)));
+          } catch (dupErr: any) {
+            console.error('Duplicate check failed (continuing):', dupErr?.message);
+          }
+        }
+        if (dup) {
+          return res.status(409).json({
+            error: 'You already placed this order a few minutes ago. It is paid and being prepared.',
+            duplicate: true,
+            existingOrder: dup,
+          });
+        }
+      }
+
       clientRequestId = orderData.clientRequestId?.trim();
 
       if (clientRequestId) {
@@ -909,17 +960,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log('Processing payment for Square order:', squareOrder.order.id, 'with token:', orderData.paymentToken.substring(0, 20) + '...');
-      const payment = await squareService.createPayment({
-        sourceId: orderData.paymentToken,
-        amountMoney: {
-          amount: paymentAmountCents,
-          currency: 'USD',
-        },
-        idempotencyKey: `${orderId}-payment`,
-        referenceId: orderId,
-        orderId: squareOrder.order.id,
-        note: `${orderData.orderType.toUpperCase()} Order - ${orderData.customerInfo.name} - ${orderData.items.map(item => `${item.quantity}x ${item.name}`).join(', ')}`
-      });
+      let payment: any;
+      try {
+        payment = await squareService.createPayment({
+          sourceId: orderData.paymentToken,
+          amountMoney: {
+            amount: paymentAmountCents,
+            currency: 'USD',
+          },
+          idempotencyKey: `${orderId}-payment`,
+          referenceId: orderId,
+          orderId: squareOrder.order.id,
+          note: `${orderData.orderType.toUpperCase()} Order - ${orderData.customerInfo.name} - ${orderData.items.map(item => `${item.quantity}x ${item.name}`).join(', ')}`
+        });
+      } catch (payErr: any) {
+        if (payErr?.definiteDecline) {
+          await squareService.cancelOrder(squareOrder.order.id, squareOrder.order.version, process.env.SQUARE_LOCATION_ID!);
+          return res.status(402).json({ error: declineMessage(payErr.squareCode), charged: false, code: payErr.squareCode });
+        }
+        console.error('Payment outcome unknown for order', orderId, payErr?.message);
+        return res.status(502).json({
+          error: 'We could not confirm your payment. Please do not order again. Call us at (305) 699-1430 and we will check it right away.',
+          charged: 'unknown',
+        });
+      }
 
       if (!payment || payment.status !== 'COMPLETED') {
         return res.status(400).json({ 
@@ -958,7 +1022,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         estimatedReadyTime,
       });
 
-      // Send confirmation email to customer
+      // Confirmation email is sent AFTER the response (never blocks checkout)
+      let confirmationText = '';
       try {
         // Build order items with modifiers and special instructions
         const formatOrderItems = (items: typeof orderData.items) => {
@@ -988,20 +1053,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ? `\nOrder Notes: ${orderData.orderNotes}\n`
           : '';
 
-        await fetch(`http://localhost:${process.env.PORT || 5000}/api/contact`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            firstName: orderData.customerInfo.name.split(' ')[0],
-            lastName: orderData.customerInfo.name.split(' ').slice(1).join(' ') || '',
-            email: orderData.customerInfo.email,
-            phone: orderData.customerInfo.phone,
-            message: `Order Confirmation - ${orderId}\n\nThank you for your order!\n\nOrder Details:\n${formatOrderItems(orderData.items)}\n\nSubtotal: $${orderData.subtotal.toFixed(2)}\nTax: $${orderData.tax.toFixed(2)}\n${orderData.deliveryFee > 0 ? `Delivery Fee: $${orderData.deliveryFee.toFixed(2)}\n` : ''}Total: $${orderData.total.toFixed(2)}${orderNotesSection}\n\nOrder Type: ${orderData.orderType.toUpperCase()}\nEstimated Ready Time: ${estimatedReadyTime.toLocaleString()}\n\n${orderData.orderType === 'pickup' ? 'Pickup Location:\n14417 SW 42nd St\nMiami, FL 33175\n(305) 699-1430' : `Delivery Address:\n${orderData.deliveryInfo?.address}\n${orderData.deliveryInfo?.city}, ${orderData.deliveryInfo?.state} ${orderData.deliveryInfo?.zipCode}`}\n\nWe'll notify you when your order is ready!`
-          })
-        });
-        console.log('Confirmation email sent to:', orderData.customerInfo.email);
+        confirmationText = `Order Confirmation - ${orderId}\n\nThank you for your order!\n\nOrder Details:\n${formatOrderItems(orderData.items)}\n\nSubtotal: $${orderData.subtotal.toFixed(2)}\nTax: $${orderData.tax.toFixed(2)}\n${orderData.deliveryFee > 0 ? `Delivery Fee: $${orderData.deliveryFee.toFixed(2)}\n` : ''}Total charged: $${(paymentAmountCents / 100).toFixed(2)}${orderNotesSection}\n\nOrder Type: ${orderData.orderType.toUpperCase()}\nEstimated ready: ${estimatedReadyTime.toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' })}\n\n${orderData.orderType === 'pickup' ? 'Pickup Location:\n14417 SW 42nd St\nMiami, FL 33175\n(305) 699-1430' : `Delivery Address:\n${orderData.deliveryInfo?.address}\n${orderData.deliveryInfo?.city}, ${orderData.deliveryInfo?.state} ${orderData.deliveryInfo?.zipCode}`}\n\nNo need to order again. Questions? Call us at (305) 699-1430.`;
       } catch (emailError) {
-        console.error('Failed to send confirmation email:', emailError);
+        console.error('Failed to build confirmation email:', emailError);
       }
 
       const responsePayload = {
@@ -1009,7 +1063,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         paymentId: order.paymentId,
         status: order.status,
         estimatedReadyTime: order.estimatedReadyTime?.toISOString(),
-        total: parseFloat(order.total),
+        total: paymentAmountCents / 100, // exactly what the card was charged
         items: order.items,
         orderType: order.orderType,
         customerInfo: {
@@ -1037,8 +1091,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      recentPaidOrders.push({
+        phone: normPhone(orderData.customerInfo.phone),
+        email: normEmail(orderData.customerInfo.email),
+        items: itemsKey(orderData.items),
+        at: Date.now(),
+        payload: responsePayload,
+      });
+      while (recentPaidOrders.length > 200) recentPaidOrders.shift();
+
       requestCompleted = true;
-      res.json(responsePayload);
+      res.json({ ...responsePayload, emailQueued: !!(orderData.customerInfo.email && confirmationText) });
+
+      if (orderData.customerInfo.email && confirmationText) {
+        const to = { email: orderData.customerInfo.email, name: orderData.customerInfo.name };
+        setImmediate(() => {
+          try {
+            new BrevoEmailService()
+              .sendOrderConfirmation(to, `Your Jealous Fork order ${orderId} is confirmed`, confirmationText)
+              .then(r => console.log(r.success ? `Order confirmation emailed for ${orderId}` : `Order confirmation NOT sent for ${orderId}: ${r.error}`));
+          } catch (e: any) {
+            console.error(`Order confirmation NOT sent for ${orderId}:`, e?.message);
+          }
+        });
+      }
     } catch (error: any) {
       console.error('Order creation error:', error);
       
