@@ -8,6 +8,8 @@ interface SquarePaymentBasicProps {
   onPaymentError: (error: string) => void;
   applicationId: string;
   locationId: string;
+  customerInfo?: { name?: string; email?: string; phone?: string };
+  deliveryInfo?: unknown;
 }
 
 declare global {
@@ -22,6 +24,7 @@ export default function SquarePaymentBasic({
   onPaymentError,
   applicationId,
   locationId,
+  customerInfo,
 }: SquarePaymentBasicProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -158,25 +161,25 @@ export default function SquarePaymentBasic({
       const card = (window as any).squareCard;
       
       // Required verification details for production tokenization
+      // Square Web Payments expects the verification amount in DOLLARS as a string ("61.28").
+      // Sending cents here made banks see a check for 100x the order (Amex showed $6,128 for a $61.28 order, 2027-01-01).
+      const nameParts = (customerInfo?.name || '').trim().split(/\s+/).filter(Boolean);
+      const billingContact: Record<string, string> = { countryCode: 'US' };
+      if (nameParts.length) {
+        billingContact.givenName = nameParts[0];
+        if (nameParts.length > 1) billingContact.familyName = nameParts.slice(1).join(' ');
+      }
+      if (customerInfo?.email) billingContact.email = customerInfo.email.trim();
+      if (customerInfo?.phone) billingContact.phone = customerInfo.phone.replace(/[^0-9+]/g, '');
       const verificationDetails = {
         intent: 'CHARGE',
-        amount: Math.round(amount * 100).toString(), // Amount in smallest currency unit (cents)
-        currencyCode: 'USD', // Required currency code
-        customerInitiated: true, // Required boolean field
-        sellerKeyedIn: false, // Required boolean field
-        billingContact: {
-          givenName: 'Customer', // Required for production
-          familyName: 'Customer',
-          email: 'customer@jealousfork.com',
-          phone: '3051234567',
-          addressLines: ['123 Main St'],
-          city: 'Miami',
-          state: 'FL',
-          countryCode: 'US',
-          postalCode: '33101',
-        },
+        amount: (Math.round(amount * 100) / 100).toFixed(2),
+        currencyCode: 'USD',
+        customerInitiated: true,
+        sellerKeyedIn: false,
+        billingContact,
       };
-      
+
       const result = await card.tokenize(verificationDetails);
       
       if (result.status === 'OK') {
